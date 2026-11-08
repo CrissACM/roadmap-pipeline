@@ -353,4 +353,4 @@ echo "📦 Roadmap Pipeline (${MODE}${TARGET_PROJECT:+ · ${TARGET_PROJECT}})"
 want opencode && install_opencode
 want claude && install_claude
 want codex && install_codex
-echo "🎉 Done. Use /roadmap <intent|status|audit|debt|plan|next|review|close|loop|resume>."
+echo "🎉 Done. Use /roadmap <init|intent|status|audit|debt|plan|next|review|close|loop|resume>."
