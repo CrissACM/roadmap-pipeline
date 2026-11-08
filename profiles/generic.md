@@ -8,7 +8,7 @@ walking skeleton, then fills this file and proves the gates green.
 ```json pipeline-profile
 {
   "name": "generic",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "moduleRoot": "src/<module>",
   "layers": ["domain", "application", "infrastructure", "presentation"],
   "sourceRoots": ["src"],

@@ -6,7 +6,7 @@ Adjust the paths and commands to match your repository.
 ```json pipeline-profile
 {
   "name": "bun-nestjs-ddd",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "moduleRoot": "apps/api/src/<module>",
   "layers": ["domain", "application", "infrastructure", "presentation"],
   "sourceRoots": ["apps", "packages"],

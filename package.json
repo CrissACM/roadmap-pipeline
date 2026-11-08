@@ -1,6 +1,6 @@
 {
   "name": "roadmap-pipeline",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Autonomous DDD + SDD + BDD delivery pipeline: kanban on disk, four dispatched roles, auditable gates.",
   "keywords": [
     "agents",
