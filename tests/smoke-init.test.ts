@@ -122,4 +122,52 @@ describe("init in a clean repository", () => {
       rmSync(root, { recursive: true, force: true });
     }
   });
+
+  it("gitignores the worktree root only when the profile enables worktrees", () => {
+    const root = mkdtempSync(join(tmpdir(), "roadmap-pipeline-worktrees-"));
+
+    try {
+      const worktreeProfile = PROFILE.replace(
+        '"tiers": { "deep": "", "fast": "" }',
+        '"tiers": { "deep": "", "fast": "" }, "worktrees": { "root": ".worktrees", "base": "main", "branchPrefix": "pipeline/" }',
+      );
+      const profilePath = join(root, "profile-fixture.md");
+      writeFileSync(profilePath, worktreeProfile);
+
+      const init = Bun.spawnSync({
+        cmd: ["bun", CLI, "init", "--profile", profilePath, "--project", root, "--skip-agents"],
+        cwd: ROOT,
+        stdout: "pipe",
+        stderr: "pipe",
+      });
+
+      expect(init.exitCode, init.stderr.toString()).toBe(0);
+      expect(readFileSync(join(root, ".gitignore"), "utf8")).toContain(".worktrees/");
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("leaves .gitignore alone when worktrees are not declared", () => {
+    const root = mkdtempSync(join(tmpdir(), "roadmap-pipeline-noworktrees-"));
+
+    try {
+      writeFileSync(join(root, "package.json"), `${JSON.stringify({ name: "plain" })}\n`);
+      writeFileSync(join(root, ".gitignore"), "node_modules/\n");
+      const profilePath = join(root, "profile-fixture.md");
+      writeFileSync(profilePath, PROFILE);
+
+      const init = Bun.spawnSync({
+        cmd: ["bun", CLI, "init", "--profile", profilePath, "--project", root, "--skip-agents"],
+        cwd: ROOT,
+        stdout: "pipe",
+        stderr: "pipe",
+      });
+
+      expect(init.exitCode, init.stderr.toString()).toBe(0);
+      expect(readFileSync(join(root, ".gitignore"), "utf8")).toBe("node_modules/\n");
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
 });

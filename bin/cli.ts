@@ -210,6 +210,24 @@ function installGuards(root: string, options: Options): void {
   }
 }
 
+function ensureGitignore(root: string, entry: string, options: Options): void {
+  const path = join(root, ".gitignore");
+  const current = existsSync(path) ? readFileSync(path, "utf8") : "";
+  const present = current
+    .split("\n")
+    .map((line) => line.trim())
+    .includes(entry);
+
+  if (present) {
+    console.log(`· .gitignore already ignores ${entry}`);
+    return;
+  }
+
+  const prefix = current === "" || current.endsWith("\n") ? current : `${current}\n`;
+  console.log(`${options.dryRun ? "would add" : "✔"} .gitignore: ${entry}`);
+  if (!options.dryRun) writeFileSync(path, `${prefix}${entry}\n`);
+}
+
 function patchPackageJson(root: string, options: Options): void {
   const path = join(root, "package.json");
   const current = existsSync(path)
@@ -266,6 +284,10 @@ function init(args: string[]): void {
 
   const source = parseProfile(readFileSync(profileSource, "utf8"));
   const placeholders = "profile" in source ? placeholderFields(source.profile) : [];
+
+  if ("profile" in source && source.profile.worktrees) {
+    ensureGitignore(root, `${source.profile.worktrees.root.replace(/\/+$/, "")}/`, options);
+  }
 
   console.log("");
   if (placeholders.length > 0) {

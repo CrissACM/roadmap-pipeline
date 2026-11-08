@@ -21,7 +21,8 @@ Adjust the paths and commands to match your repository.
     "bun run test:e2e"
   ],
   "graph": ["codebase-memory-mcp", "codegraph"],
-  "tiers": { "deep": "", "fast": "" }
+  "tiers": { "deep": "", "fast": "" },
+  "worktrees": { "root": ".worktrees", "base": "main", "branchPrefix": "pipeline/" }
 }
 ```
 
@@ -42,6 +43,9 @@ Adjust the paths and commands to match your repository.
 - **Auth**: authorization is enforced by the auth provider's guards; every query and mutation applies the
   role/tenant scoping. Missing scoping is a Blocker.
 - **Lint**: `oxlint`, no `any`, no new violations in the diff.
+- **Worktrees** (optional): with a `worktrees` block in the profile, each card runs in `.worktrees/<ID>` on
+  `pipeline/<ID>` and merges on close; `init` keeps the root out of version control. Details live in the
+  skill's `references/worktrees.md`. Remove the block to work directly in the base tree.
 
 ## Conditional gates
 

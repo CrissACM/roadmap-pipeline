@@ -39,3 +39,6 @@ walking skeleton, then fills this file and proves the gates green.
 - If a gate is conditional (integration only when the slice touches HTTP), name it in the prose below, not in
   `gates`: the pipeline never sub-selects a gate.
 - `tiers` is optional in practice; leaving it empty is honest and avoids pinning a provider you do not use.
+- `worktrees` is optional and opt-in. Add
+  `"worktrees": { "root": ".worktrees", "base": "<main|master>", "branchPrefix": "pipeline/" }` to isolate each
+  card on its own branch; `init` then adds the root to `.gitignore`. Without it, cards run in the base tree.

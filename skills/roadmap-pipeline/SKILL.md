@@ -7,17 +7,17 @@ description: Batch-oriented autonomous delivery workflow driven by DDD, SDD cont
 
 This skill only routes. The protocol lives in **one** place: do not restate it here.
 
-| Need                                                    | Read                                                                                                         |
-| :------------------------------------------------------ | :----------------------------------------------------------------------------------------------------------- |
-| Modes, phases, gates, templates, resume, **init**       | [references/pipeline-protocol.md](references/pipeline-protocol.md) + [inception.md](references/inception.md) |
-| Your workspace paths, gates, graph tools and tiers      | `docs/pipeline/profile.md` (created by `roadmap-pipeline init`)                                              |
-| Mode targets and orchestrator rules                     | [commands/roadmap.md](commands/roadmap.md)                                                                   |
-| Role contracts, harness matrix, install/invoke, handoff | [references/subagent-definitions.md](references/subagent-definitions.md)                                     |
-| Canonical role prompts (single source)                  | [references/roles/](references/roles/)                                                                       |
-| Artifact templates (fragment §0, index, board, intent)  | [references/templates/](references/templates/)                                                               |
-| `0B/0M` layer-by-layer audit checklist                  | [references/ddd-code-review.md](references/ddd-code-review.md)                                               |
-| `SPEC.md`, contract and drift-guard templates           | [references/contract-guards.md](references/contract-guards.md)                                               |
-| Boundary rules and Bounded Context anatomy              | the companion `ddd-architecture` skill, when installed                                                       |
+| Need                                                    | Read                                                                                                                                                   |
+| :------------------------------------------------------ | :----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Modes, phases, gates, templates, resume, **init**       | [references/pipeline-protocol.md](references/pipeline-protocol.md) + [inception.md](references/inception.md) + [worktrees.md](references/worktrees.md) |
+| Your workspace paths, gates, graph tools and tiers      | `docs/pipeline/profile.md` (created by `roadmap-pipeline init`)                                                                                        |
+| Mode targets and orchestrator rules                     | [commands/roadmap.md](commands/roadmap.md)                                                                                                             |
+| Role contracts, harness matrix, install/invoke, handoff | [references/subagent-definitions.md](references/subagent-definitions.md)                                                                               |
+| Canonical role prompts (single source)                  | [references/roles/](references/roles/)                                                                                                                 |
+| Artifact templates (fragment §0, index, board, intent)  | [references/templates/](references/templates/)                                                                                                         |
+| `0B/0M` layer-by-layer audit checklist                  | [references/ddd-code-review.md](references/ddd-code-review.md)                                                                                         |
+| `SPEC.md`, contract and drift-guard templates           | [references/contract-guards.md](references/contract-guards.md)                                                                                         |
+| Boundary rules and Bounded Context anatomy              | the companion `ddd-architecture` skill, when installed                                                                                                 |
 
 ## Invocation
 

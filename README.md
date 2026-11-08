@@ -98,6 +98,24 @@ diff _touches_, re-runs the gates and classifies every finding as Blocker, Major
 requires `0B/0M`. Auto-injected cross-session memory is explicitly forbidden there: it would destroy the
 independence the gate depends on.
 
+## Worktrees: one card, one branch
+
+Isolation is opt-in through the profile:
+
+```json pipeline-profile
+"worktrees": { "root": ".worktrees", "base": "main", "branchPrefix": "pipeline/" }
+```
+
+With it, every card runs in `.worktrees/<ID>` on `pipeline/<ID>` — fragment, board and commits included — so the
+base tree stays clean, an abandoned card leaves no residue, and `resume` has one place to return to. On close the
+branch merges into `base` and the worktree is removed; a conflict is `Blocked / Human Supervision`. `init` adds
+the root to `.gitignore` for you. OpenCode enters the worktree with a session move (subagents inherit the
+directory); Claude Code and Codex start the session inside it. Details:
+[references/worktrees.md](skills/roadmap-pipeline/references/worktrees.md).
+
+Parallel cards are deliberately **not** supported yet: N cards at once need a single writer for the index and a
+merge queue for the boards. One worktree removes residue; it does not buy concurrency.
+
 ## Profiles: your stack, not the protocol's
 
 ```json pipeline-profile

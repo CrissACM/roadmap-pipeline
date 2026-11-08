@@ -71,6 +71,32 @@ describe("pipeline profile", () => {
     expect(placeholderFields(result.profile)).toEqual(["gates[0]"]);
   });
 
+  it("accepts an optional worktrees block and rejects a malformed one", () => {
+    const withWorktrees = valid.replace(
+      '"tiers": { "deep": "", "fast": "" }',
+      '"tiers": { "deep": "", "fast": "" }, "worktrees": { "root": ".worktrees", "base": "main", "branchPrefix": "pipeline/" }',
+    );
+
+    const parsed = parseProfile(withWorktrees);
+    if (!("profile" in parsed)) throw new Error(parsed.error);
+    expect(parsed.profile.worktrees).toEqual({
+      root: ".worktrees",
+      base: "main",
+      branchPrefix: "pipeline/",
+    });
+
+    const plain = parseProfile(valid);
+    if (!("profile" in plain)) throw new Error(plain.error);
+    expect(plain.profile.worktrees).toBeUndefined();
+
+    expect(parseProfile(withWorktrees.replace(', "branchPrefix": "pipeline/"', ""))).toMatchObject({
+      error: expect.stringContaining('"worktrees.branchPrefix"'),
+    });
+    expect(
+      parseProfile(valid.replace('"graph": [],', '"graph": [], "worktrees": true,')),
+    ).toMatchObject({ error: expect.stringContaining('"worktrees" must be an object') });
+  });
+
   it("returns null when the file does not exist", () => {
     const root = mkdtempSync(join(tmpdir(), "pipeline-profile-"));
     try {

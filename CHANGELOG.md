@@ -17,6 +17,10 @@ All notable changes to this project are documented here. Format: [Keep a Changel
   profile still has placeholders (`/roadmap status` once it is complete).
 - **`tests/modes.test.ts`**: the mode table, the command description, the router and the protocol's phase
   headings can no longer drift apart.
+- **Worktrees (opt-in)**: a `worktrees` block in the profile (`root`, `base`, `branchPrefix`) puts every card in
+  its own `git worktree` on `pipeline/<ID>`; the fragment, the board and both commits travel with it, and the
+  close merges and removes it. Playbook: `references/worktrees.md`. `init` adds the root to `.gitignore` only
+  when the profile enables it. Absent = the previous behaviour, unchanged.
 
 ### Fixed
 

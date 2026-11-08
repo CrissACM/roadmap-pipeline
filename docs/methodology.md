@@ -48,6 +48,21 @@ itself — it needs a toolchain to have gates and a plan to have a toolchain.
 Brownfield is deliberately out of scope: reconstructing a domain you did not design is guesswork with a
 confident voice. Existing code goes to `/roadmap audit`, which derives findings from the implementation.
 
+## Why one worktree per card
+
+The serial queue makes the shared tree a liability: an abandoned card leaves residue, a dirty tree stalls
+everything behind it, and the reviewer may audit a tree that already contains the next change. With
+`worktrees` in the profile, the card gets its own checkout and branch, so:
+
+- the base tree stays clean and is only written by the merge;
+- a card can be abandoned with `git worktree remove` and the branch kept for inspection;
+- `resume` has an unambiguous answer: `git worktree list` says where the card lives;
+- the reviewer audits exactly the code that will merge, state included.
+
+The cost is a checkout and a merge per card, which is why it is opt-in. Parallel cards are a different problem —
+they need a single writer for the kanban index and a merge queue for the boards, and without them the registry
+would lie. Until that exists, isolation is per card and the pipeline stays serial.
+
 ## Why state on disk
 
 Conversation memory does not survive compaction. Real sessions have re-implemented work whose commits already

@@ -70,6 +70,7 @@ Mode semantics: `init` → §5 Phase 0i · `intent` → §5 Phase 0a · `audit` 
 3. **Auditable TDD evidence (`Red -> Green`).** Every fix or feature must prove the new/updated test fails without the production implementation (before writing it, or via a temporary `git stash` on production changes) and passes with it.
 4. **Tool honesty.** This workspace is not required to be graph-indexed. Roles use the graph when `.codegraph/` or a `codebase-memory-mcp` project exists and fall back to bounded `read`/`grep` when it does not, stating which case applies. No role ever claims graph evidence it did not collect; `graph=0` is a valid audit line on an unindexed repo.
 5. **Shortcut ledger, not silent debt.** A deliberate limit is allowed and must be marked where the code lives: `shortcut: <the limit>; upgrade when <condition>`. `/roadmap debt` harvests them into the owning board's backlog; an unmarked deliberate shortcut is an `M` finding in Phase 4.
+6. **One card, one worktree.** When the profile declares `worktrees`, the card runs in its own worktree on `pipeline/<ID>`: the base tree stays clean, the close merges it, and `resume` re-enters it. Playbook: [references/worktrees.md](worktrees.md).
 
 ---
 
@@ -131,7 +132,7 @@ Before implementing a feature or fixing an architectural gap, make the specifica
 
 ### Phase 2: Planning & Plan Gate (Planner)
 
-The Orchestrator picks the next item (or cohesive batch) from the board and delegates to `roadmap-planner`; the planner owns analysis, design, migrations, and follow-ups.
+The Orchestrator picks the next item (or cohesive batch) from the board and delegates to `roadmap-planner`; the planner owns analysis, design, migrations, and follow-ups. When the profile enables worktrees, the Orchestrator opens `<root>/<ID>` from a clean base tree and runs the whole card there, itself included.
 
 **Recall first (no extra tooling).** Before designing, the planner searches previous decisions for the affected module, invariants and Aggregate — `grep -rn "<INV-…>\|<module>\|<Aggregate>" docs/pipeline/fragments <contracts> docs/pipeline/kanban` plus the board's Done registry — and records one line in `## 2`: `Prior art: <ID> (<what happened and why it was rejected>)` or `Prior art: none`. A design that contradicts a previously rejected one is `BLOCKED` until it states what is different this time.
 
@@ -169,7 +170,7 @@ On implementer completion the Orchestrator moves the card to `IN_REVIEW` and spa
 
 1. **Commit 1 — Functional** (code + tests + `SPEC.md` + contracts), message `ORD-01 + ORD-02: <concise domain/contract summary>`; capture `git rev-parse --short HEAD`.
 2. **Triage & stamp**: write `APPROVE (0B/0M)` under `**Final Verdict:**` and the short hash under `**Commit:**` in the fragment; move the card to the board's `✅ Completed & Hash Registry (Done)` table with its hash; promote approved `## 6. Follow-ups` as new cards in the matching board's backlog.
-3. **Commit 2 — Pipeline state**: stage the fragment, its annexes (`docs/pipeline/fragments/<ID>/**`), the board and the index (when counters or the mirror changed); message `chore(pipeline): record commit hash (<ID>)`; leave the tree 100% clean.
+3. **Commit 2 — Pipeline state**: stage the fragment, its annexes (`docs/pipeline/fragments/<ID>/**`), the board and the index (when counters or the mirror changed); message `chore(pipeline): record commit hash (<ID>)`; leave the tree 100% clean. With worktrees, both commits land on `pipeline/<ID>`; the close then merges it into the base branch and removes the worktree ([worktrees.md](worktrees.md)).
 
 ---
 
@@ -193,7 +194,7 @@ append-only and `README.md` indexes them with the archived sha256; every anchor 
 
 ## 7. Clean-Context Resume Protocol (`/roadmap resume`)
 
-1. **Physical state**: run `git status` and `git log -n 5 --oneline`; read `docs/pipeline/kanban.md` and, when a card is active, its board.
-2. **Active transaction recovery**: if a card is `IN_PROGRESS`/`IN_REVIEW`, open its fragment — `## 3` filled and `Final Verdict` blank → dispatch `roadmap-reviewer`; unresolved `B > 0`/`M > 0` → dispatch `roadmap-implementer`; verdict `APPROVE (0B/0M)` without its commits → Phase 5.
+1. **Physical state**: run `git status`, `git log -n 5 --oneline` and `git worktree list`; read `docs/pipeline/kanban.md` and, when a card is active, its board.
+2. **Active transaction recovery**: enter `<root>/<ID>` first when it exists ([worktrees.md](worktrees.md)); then, if a card is `IN_PROGRESS`/`IN_REVIEW`, open its fragment — `## 3` filled and `Final Verdict` blank → dispatch `roadmap-reviewer`; unresolved `B > 0`/`M > 0` → dispatch `roadmap-implementer`; verdict `APPROVE (0B/0M)` without its commits → Phase 5.
 3. **Queue advancement**: with a clean tree and no active transaction, take the next item (or cohesive batch) from `Prioritized Backlog` and dispatch `roadmap-planner`.
 4. **Card source**: a backlog card with `Intent source: human` and no fragment → `/roadmap plan <ID>`; a card born from `shortcut:` markers → plan it like any other; a fragment with `## 0` empty is `BLOCKED` (criterion 0).

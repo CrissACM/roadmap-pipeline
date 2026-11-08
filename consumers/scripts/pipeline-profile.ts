@@ -21,10 +21,22 @@ export interface PipelineProfile {
   readonly gates: readonly string[];
   readonly graph: readonly string[];
   readonly tiers: { readonly deep: string; readonly fast: string };
+  readonly worktrees?: WorktreeProfile;
+}
+
+/** Optional per-card isolation (`/roadmap` never writes it by default). */
+export interface WorktreeProfile {
+  /** Directory under the repository that holds the worktrees; must be gitignored. */
+  readonly root: string;
+  /** Branch the card merges back into. */
+  readonly base: string;
+  /** Prefixed to the card ID: `pipeline/ORD-01`. */
+  readonly branchPrefix: string;
 }
 
 const REQUIRED_STRING = ["name", "version", "moduleRoot", "contracts", "specs"] as const;
 const REQUIRED_ARRAY = ["layers", "sourceRoots", "gates", "graph"] as const;
+const WORKTREE_KEYS = ["root", "base", "branchPrefix"] as const;
 
 export function profilePath(root: string): string {
   return join(root, PROFILE_PATH);
@@ -66,6 +78,21 @@ export function parseProfile(source: string): { profile: PipelineProfile } | { e
   for (const tier of ["deep", "fast"] as const) {
     if (typeof (tiers as Record<string, unknown>)[tier] !== "string") {
       return { error: `${PROFILE_PATH}: "tiers.${tier}" must be a string (may be empty)` };
+    }
+  }
+
+  const worktrees = candidate["worktrees"];
+  if (worktrees !== undefined) {
+    if (typeof worktrees !== "object" || worktrees === null || Array.isArray(worktrees)) {
+      return {
+        error: `${PROFILE_PATH}: "worktrees" must be an object with root/base/branchPrefix`,
+      };
+    }
+    for (const key of WORKTREE_KEYS) {
+      const value = (worktrees as Record<string, unknown>)[key];
+      if (typeof value !== "string" || value === "") {
+        return { error: `${PROFILE_PATH}: "worktrees.${key}" must be a non-empty string` };
+      }
     }
   }
 

@@ -24,6 +24,9 @@ docs/pipeline/
 6. `/roadmap next <ID>`: plan → Plan Gate (7 criteria) → TDD implementation → fresh review → two-commit close.
 7. `/roadmap status`: reads index + active board + `git status`, writes nothing.
 
+With `worktrees` in the profile, step 6 runs in `.worktrees/<ID>` on `pipeline/<ID>` and the close merges it
+into `base`. `git worktree list` is part of `/roadmap resume`; nothing lives outside the repository.
+
 ## Annex rules (§6.D)
 
 | Annex               | Content                                                 |

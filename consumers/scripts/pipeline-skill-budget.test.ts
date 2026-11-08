@@ -29,6 +29,7 @@ const BUDGETS: Record<string, number> = {
   "commands/roadmap.md": 65, // hot path
   "references/pipeline-protocol.md": 200, // hot path
   "references/inception.md": 120, // Phase 0i playbook, read only on demand
+  "references/worktrees.md": 110, // optional per-card isolation
   "references/subagent-definitions.md": 100,
   "references/ddd-code-review.md": 80,
   "references/contract-guards.md": 180,

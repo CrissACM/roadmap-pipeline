@@ -5,18 +5,19 @@
 Everything stack-specific lives in `docs/pipeline/profile.md`, inside a fenced block tagged
 `json pipeline-profile`. The protocol reads it and never invents a path or a command.
 
-| Key           | Type     | Used by                                 | Rules                                                                                       |
-| :------------ | :------- | :-------------------------------------- | :------------------------------------------------------------------------------------------ |
-| `name`        | string   | humans, CLI                             | Profile identifier.                                                                         |
-| `version`     | string   | CLI                                     | Pipeline version the profile was written for; `check` warns on drift.                       |
-| `moduleRoot`  | string   | planner, implementer, reviewer, auditor | Path pattern of one bounded context. `<module>` is substituted.                             |
-| `layers`      | string[] | planner, reviewer                       | Directories under `moduleRoot` that the plan and review must respect.                       |
-| `sourceRoots` | string[] | `pipeline-debt`                         | Top-level dirs scanned for `shortcut:` markers; must exist on disk.                         |
-| `contracts`   | string   | planner, reviewer, auditor              | Published-language contract path pattern.                                                   |
-| `specs`       | string   | planner, reviewer                       | Living BDD spec path.                                                                       |
-| `gates`       | string[] | implementer, reviewer                   | Exact commands, run verbatim and in order. No `&&`, no comments.                            |
-| `graph`       | string[] | every role                              | `codebase-memory-mcp`, `codegraph`, or `[]`.                                                |
-| `tiers`       | object   | installer                               | `deep` (planner/reviewer) and `fast` (implementer/auditor); empty string = harness default. |
+| Key           | Type     | Used by                                 | Rules                                                                                                     |
+| :------------ | :------- | :-------------------------------------- | :-------------------------------------------------------------------------------------------------------- |
+| `name`        | string   | humans, CLI                             | Profile identifier.                                                                                       |
+| `version`     | string   | CLI                                     | Pipeline version the profile was written for; `check` warns on drift.                                     |
+| `moduleRoot`  | string   | planner, implementer, reviewer, auditor | Path pattern of one bounded context. `<module>` is substituted.                                           |
+| `layers`      | string[] | planner, reviewer                       | Directories under `moduleRoot` that the plan and review must respect.                                     |
+| `sourceRoots` | string[] | `pipeline-debt`                         | Top-level dirs scanned for `shortcut:` markers; must exist on disk.                                       |
+| `contracts`   | string   | planner, reviewer, auditor              | Published-language contract path pattern.                                                                 |
+| `specs`       | string   | planner, reviewer                       | Living BDD spec path.                                                                                     |
+| `gates`       | string[] | implementer, reviewer                   | Exact commands, run verbatim and in order. No `&&`, no comments.                                          |
+| `graph`       | string[] | every role                              | `codebase-memory-mcp`, `codegraph`, or `[]`.                                                              |
+| `tiers`       | object   | installer                               | `deep` (planner/reviewer) and `fast` (implementer/auditor); empty string = harness default.               |
+| `worktrees`   | object   | orchestrator, CLI                       | Optional `{ root, base, branchPrefix }`: one worktree and branch per card. Absent = run in the base tree. |
 
 `<module>` and `<moduleRoot>` are **substitutions**, not unfilled placeholders. Any other `<…>` is a
 placeholder: `bun run roadmap:check` fails until it is replaced.
@@ -48,6 +49,11 @@ roadmap-pipeline install --global --harness all   # agents only, no project scaf
 
 `init` is idempotent and backs up previous agents/commands under `<base>/.install-backups/<timestamp>/`.
 `--link` symlinks the skill instead of copying it, for developing the skill itself.
+
+With `worktrees` in the profile the harness also decides how the card enters its worktree: OpenCode moves the
+session (subagents inherit the directory), while Claude Code and Codex require starting the session inside it. A
+role that writes by relative path from anywhere else writes into the wrong tree, so do not simulate it with `cd`.
+See `skills/roadmap-pipeline/references/worktrees.md`.
 
 ## 3. Model tiers
 
