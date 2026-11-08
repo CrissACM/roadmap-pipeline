@@ -52,6 +52,16 @@ something the orchestrator resolves silently.
 4. The branch exists and the worktree does not (crash, machine change) → recreate the worktree from the branch.
 5. Never delete a branch with unmerged commits. A card closes by merge, not by deletion.
 
+## Status
+
+`/roadmap status` reports every live worktree with one of three phases, and never writes:
+
+| Phase                       | How to tell                                                                         |
+| :-------------------------- | :---------------------------------------------------------------------------------- |
+| `IN_PROGRESS` / `IN_REVIEW` | the branch has commits not yet reachable from `<base>` (`git log <base>..<branch>`) |
+| merged-but-present          | `git merge-base --is-ancestor <branch> <base>` succeeds; the worktree is removable  |
+| orphan                      | the worktree exists but its branch does not; recreate or remove it by hand          |
+
 ## Invariants
 
 - One card per worktree, one worktree per card.

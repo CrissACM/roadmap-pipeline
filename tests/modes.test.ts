@@ -73,4 +73,9 @@ describe("roadmap modes", () => {
     expect(protocol).toContain("### Phase 0i");
     expect(protocol).toMatch(/Brownfield[^.]*route to `\/roadmap audit`/);
   });
+
+  it("reports worktrees from /roadmap status", () => {
+    expect(command).toMatch(/\| `status`[^|]*\|[^|]*\|[^|]*git worktree list/);
+    expect(protocol).toContain("`git worktree list`");
+  });
 });

@@ -56,7 +56,7 @@ Missing or unparsable profile → `BLOCKED` at the Plan Gate; the Orchestrator p
 
 The single entrypoint is `/roadmap` (`commands/roadmap.md`): `$ARGUMENTS` = `<mode> [targets...]`, run in the current session with the `build` agent, so the Orchestrator can commit and dispatch subagents. Targets and required actions per mode are defined **only** there.
 
-Mode semantics: `init` → §5 Phase 0i · `intent` → §5 Phase 0a · `audit` → §5 Phase 0b · `debt` → §5 Phase 0c · `next`/`loop` → §5 Phases 2–5 · `plan` → §5 Phase 2 · `review` → §5 Phase 4 · `close` → §5 Phase 5 · `resume` → §7 · `status` → read-only (index + owning board + `git status`).
+Mode semantics: `init` → §5 Phase 0i · `intent` → §5 Phase 0a · `audit` → §5 Phase 0b · `debt` → §5 Phase 0c · `next`/`loop` → §5 Phases 2–5 · `plan` → §5 Phase 2 · `review` → §5 Phase 4 · `close` → §5 Phase 5 · `resume` → §7 · `status` → read-only (index + owning board + `git status` + `git worktree list`).
 
 ---
 
