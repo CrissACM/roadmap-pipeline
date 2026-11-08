@@ -4,8 +4,20 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+
+/**
+ * The guard ships to consumers (skill at `.agents/skills/<name>`) and runs in
+ * this package (skill at `skills/<name>`). Resolve both so the package's own
+ * `bun run test` is green without an env var.
+ */
 const SKILL_ROOT =
-  process.env["PIPELINE_SKILL_DIR"] ?? join(REPO_ROOT, ".agents/skills/roadmap-pipeline");
+  process.env["PIPELINE_SKILL_DIR"] ??
+  [
+    join(REPO_ROOT, ".agents/skills/roadmap-pipeline"), // consumer install
+    join(REPO_ROOT, "skills/roadmap-pipeline"), // package root, guard at scripts/
+    join(REPO_ROOT, "..", "skills/roadmap-pipeline"), // package root, guard at consumers/scripts/
+  ].find((dir) => existsSync(dir)) ??
+  join(REPO_ROOT, ".agents/skills/roadmap-pipeline");
 
 /**
  * Hard budgets per artifact (protocol §6). The hot path is what every
@@ -16,6 +28,7 @@ const BUDGETS: Record<string, number> = {
   "SKILL.md": 40, // router: always visible
   "commands/roadmap.md": 65, // hot path
   "references/pipeline-protocol.md": 200, // hot path
+  "references/inception.md": 120, // Phase 0i playbook, read only on demand
   "references/subagent-definitions.md": 100,
   "references/ddd-code-review.md": 80,
   "references/contract-guards.md": 180,

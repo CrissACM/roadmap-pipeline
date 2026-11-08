@@ -7,21 +7,21 @@ description: Batch-oriented autonomous delivery workflow driven by DDD, SDD cont
 
 This skill only routes. The protocol lives in **one** place: do not restate it here.
 
-| Need                                                    | Read                                                                     |
-| :------------------------------------------------------ | :----------------------------------------------------------------------- |
-| Modes, phases, gates, templates, resume                 | [references/pipeline-protocol.md](references/pipeline-protocol.md)       |
-| Your workspace paths, gates, graph tools and tiers      | `docs/pipeline/profile.md` (created by `roadmap-pipeline init`)          |
-| Mode targets and orchestrator rules                     | [commands/roadmap.md](commands/roadmap.md)                               |
-| Role contracts, harness matrix, install/invoke, handoff | [references/subagent-definitions.md](references/subagent-definitions.md) |
-| Canonical role prompts (single source)                  | [references/roles/](references/roles/)                                   |
-| Artifact templates (fragment §0, index, board, intent)  | [references/templates/](references/templates/)                           |
-| `0B/0M` layer-by-layer audit checklist                  | [references/ddd-code-review.md](references/ddd-code-review.md)           |
-| `SPEC.md`, contract and drift-guard templates           | [references/contract-guards.md](references/contract-guards.md)           |
-| Boundary rules and Bounded Context anatomy              | the companion `ddd-architecture` skill, when installed                   |
+| Need                                                    | Read                                                                                                         |
+| :------------------------------------------------------ | :----------------------------------------------------------------------------------------------------------- |
+| Modes, phases, gates, templates, resume, **init**       | [references/pipeline-protocol.md](references/pipeline-protocol.md) + [inception.md](references/inception.md) |
+| Your workspace paths, gates, graph tools and tiers      | `docs/pipeline/profile.md` (created by `roadmap-pipeline init`)                                              |
+| Mode targets and orchestrator rules                     | [commands/roadmap.md](commands/roadmap.md)                                                                   |
+| Role contracts, harness matrix, install/invoke, handoff | [references/subagent-definitions.md](references/subagent-definitions.md)                                     |
+| Canonical role prompts (single source)                  | [references/roles/](references/roles/)                                                                       |
+| Artifact templates (fragment §0, index, board, intent)  | [references/templates/](references/templates/)                                                               |
+| `0B/0M` layer-by-layer audit checklist                  | [references/ddd-code-review.md](references/ddd-code-review.md)                                               |
+| `SPEC.md`, contract and drift-guard templates           | [references/contract-guards.md](references/contract-guards.md)                                               |
+| Boundary rules and Bounded Context anatomy              | the companion `ddd-architecture` skill, when installed                                                       |
 
 ## Invocation
 
-Use the `/roadmap` command: `intent | status | audit | debt | plan | next | review | close | loop | resume` (e.g. `/roadmap intent live order tracking`, `/roadmap next ORD-01`, `/roadmap debt`). The command runs in the current session as the Orchestrator and dispatches the canonical subagents.
+Use the `/roadmap` command: `init | intent | status | audit | debt | plan | next | review | close | loop | resume` (e.g. `/roadmap init` on a new project, `/roadmap intent live order tracking`, `/roadmap next ORD-01`, `/roadmap debt`). The command runs in the current session as the Orchestrator and dispatches the canonical subagents.
 
 Without the command, read [`commands/roadmap.md`](commands/roadmap.md) for the mode contract, then execute [`references/pipeline-protocol.md`](references/pipeline-protocol.md) §2.
 
@@ -30,6 +30,7 @@ Without the command, read [`commands/roadmap.md`](commands/roadmap.md) for the m
 - **State on disk, never in chat**: kanban index + one board per workstream + fragment + commit hashes.
 - **The profile is the only source of paths and gates**: never hardcode a command or a directory the profile does not declare (§1.1).
 - **Intent before cards**: `/roadmap intent` records who/why + Given/When/Then; Plan Gate criterion 0 rejects an empty `## 0`.
+- **`init` is greenfield only**: code already in `sourceRoots` routes to `audit`; it ends on the Bootstrap Gate ([inception.md](references/inception.md)).
 - **Tiering**: `deep` (planner/reviewer) and `fast` (implementer/auditor) come from the profile's `tiers`; the installer pins them (§3.2).
 - **Fresh reviewer, two-commit close, `0B/0M` gate** (§3.2, §5 Phase 4–5): never inject cross-session memory into the reviewer ([ddd-code-review.md](references/ddd-code-review.md)).
 - **Smallest complete change**: reuse first; no dependency or abstraction without a second consumer; complexity is `M`; deliberate limits carry `shortcut: <limit>; upgrade when <condition>` (§3.5).

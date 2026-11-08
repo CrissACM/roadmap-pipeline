@@ -36,7 +36,11 @@ Requirements: **Bun ≥ 1.3**, macOS or Linux, a git repository.
 # 1. Scaffold: skill, profile, state skeleton, guards, /roadmap command, agents
 bunx roadmap-pipeline init --profile generic
 
-# 2. Fill the placeholders (moduleRoot, contracts, gates)
+# 2a. Greenfield: open the agent and build the first slice with the pipeline
+#     (Phase 0i: interview → context map → ADRs → spec + contract → walking skeleton → cards)
+/roadmap init
+
+# 2b. Existing repo: fill the placeholders yourself (moduleRoot, contracts, gates)
 $EDITOR docs/pipeline/profile.md
 
 # 3. Prove the guards are green
@@ -44,25 +48,27 @@ bun run roadmap:check
 ```
 
 `init` copies the skill into `.agents/skills/roadmap-pipeline`, writes `docs/pipeline/{profile,kanban,README}.md`,
-installs the guards in `scripts/` and generates the four subagents plus the `/roadmap` command for the harnesses
-it finds (`opencode`, `claude`, `codex`). Everything is idempotent, and `--dry-run` shows the plan first.
+seeds `docs/contracts/` and `docs/adr/`, installs the guards in `scripts/` and generates the four subagents plus
+the `/roadmap` command for the harnesses it finds (`opencode`, `claude`, `codex`). Everything is idempotent, and
+`--dry-run` shows the plan first.
 
 ## The modes
 
-`/roadmap` has ten modes; each one reads and writes only what it needs.
+`/roadmap` has eleven modes; each one reads and writes only what it needs.
 
-| Mode            | What it does                                                                                                                                               |
-| :-------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `intent <desc>` | The only mode that asks questions. Reads the code, plays the request back, asks **one** question, records who/why + Given/When/Then + non-goals as a card. |
-| `audit [flow…]` | Parallel read-only auditors over an E2E flow; consolidates findings into stable card IDs and boards.                                                       |
-| `debt`          | Harvests `shortcut:` markers into backlog cards, so "later" does not become "never".                                                                       |
-| `plan <ID…>`    | Dispatches the deep-tier planner and enforces the Plan Gate.                                                                                               |
-| `next [ID…]`    | One full cycle: plan → gate → implement (TDD) → fresh review → two-commit close.                                                                           |
-| `review <ID…>`  | Fresh reviewer over the working tree, then the `APPROVE / REJECT` decision tree.                                                                           |
-| `close <ID…>`   | Two-commit close, only when the fragment already says `APPROVE (0B/0M)`.                                                                                   |
-| `loop [max]`    | Repeats `next` until the backlog is empty, the budget is reached, the tree is dirty, or a card is blocked.                                                 |
-| `resume`        | Cold start: recover the exact phase from disk.                                                                                                             |
-| `status`        | Read-only report of board, active fragment and next action.                                                                                                |
+| Mode            | What it does                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| :-------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `init`          | **Greenfield only.** Breaks the bootstrap loop: without a toolchain there are no real gates, and without gates no project passes a Plan Gate. Interviews the intent, storms the events, writes one ADR per irreversible decision, seeds the first `SPEC.md` + contract + a drift guard proved red, builds the walking skeleton, fills the profile and emits the first cards. Ends on the Bootstrap Gate. Brownfield routes to `audit`. |
+| `intent <desc>` | The only mode that asks questions. Reads the code, plays the request back, asks **one** question, records who/why + Given/When/Then + non-goals as a card.                                                                                                                                                                                                                                                                             |
+| `audit [flow…]` | Parallel read-only auditors over an E2E flow; consolidates findings into stable card IDs and boards.                                                                                                                                                                                                                                                                                                                                   |
+| `debt`          | Harvests `shortcut:` markers into backlog cards, so "later" does not become "never".                                                                                                                                                                                                                                                                                                                                                   |
+| `plan <ID…>`    | Dispatches the deep-tier planner and enforces the Plan Gate.                                                                                                                                                                                                                                                                                                                                                                           |
+| `next [ID…]`    | One full cycle: plan → gate → implement (TDD) → fresh review → two-commit close.                                                                                                                                                                                                                                                                                                                                                       |
+| `review <ID…>`  | Fresh reviewer over the working tree, then the `APPROVE / REJECT` decision tree.                                                                                                                                                                                                                                                                                                                                                       |
+| `close <ID…>`   | Two-commit close, only when the fragment already says `APPROVE (0B/0M)`.                                                                                                                                                                                                                                                                                                                                                               |
+| `loop [max]`    | Repeats `next` until the backlog is empty, the budget is reached, the tree is dirty, or a card is blocked.                                                                                                                                                                                                                                                                                                                             |
+| `resume`        | Cold start: recover the exact phase from disk.                                                                                                                                                                                                                                                                                                                                                                                         |
+| `status`        | Read-only report of board, active fragment and next action.                                                                                                                                                                                                                                                                                                                                                                            |
 
 ## How a card moves
 
@@ -147,7 +153,8 @@ They compose: if you already run a behavioural skill, this one governs the proce
 - Bun ≥ 1.3 (`bunx`); the installer is bash, so macOS/Linux. Windows is untested.
 - One card at a time per working tree; the orchestrator refuses to run on a dirty tree.
 - The pipeline is opinionated about DDD + contracts + living specs. If your repo has none of that, start with
-  `modular monolith` boundaries and the `generic` profile.
+  `modular monolith` boundaries and the `generic` profile — or, on a brand-new project, let `/roadmap init`
+  create those boundaries with you.
 
 ## License
 

@@ -6,6 +6,7 @@ fresca que re-ejecuta los gates y clasifica con `0B/0M`.
 
 ```bash
 bunx roadmap-pipeline init --profile bun-nestjs-ddd
+/roadmap init                      # proyecto nuevo: intención → contextos → ADRs → slice 0
 /roadmap intent seguimiento de pedidos en vivo
 /roadmap next ORD-01
 ```
@@ -14,20 +15,21 @@ bunx roadmap-pipeline init --profile bun-nestjs-ddd
 
 Bun ≥ 1.3, macOS o Linux, un repositorio git.
 
-## Los 10 modos de `/roadmap`
+## Los 11 modos de `/roadmap`
 
-| Modo             | Función                                                                                                                                                |
-| :--------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `intent <desc>`  | El único modo que pregunta: lee el código, devuelve el pedido, hace **una** pregunta y registra quién/por qué + Given/When/Then + non-goals como card. |
-| `audit [flujo…]` | Auditores read-only en paralelo; consolida hallazgos en cards con ID estable y un board por workstream.                                                |
-| `debt`           | Cosecha marcadores `shortcut:` en cards del backlog.                                                                                                   |
-| `plan <ID…>`     | Planner deep + Plan Gate.                                                                                                                              |
-| `next [ID…]`     | Ciclo completo: plan → gate → implementación TDD → review fresca → cierre de dos commits.                                                              |
-| `review <ID…>`   | Reviewer fresco sobre el working tree + árbol de decisión.                                                                                             |
-| `close <ID…>`    | Cierre de dos commits, solo con `APPROVE (0B/0M)` ya escrito en el fragmento.                                                                          |
-| `loop [max]`     | Repite `next` hasta vaciar backlog, alcanzar el máximo, ensuciar el árbol o bloquear una card.                                                         |
-| `resume`         | Arranque en frío: recupera la fase exacta desde disco.                                                                                                 |
-| `status`         | Reporte read-only de board, fragmento activo y siguiente acción.                                                                                       |
+| Modo             | Función                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| :--------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `init`           | **Solo greenfield.** Rompe el bucle de arranque: sin toolchain no hay gates reales, y sin gates ningún proyecto pasa un Plan Gate. Entrevista la intención, hace event storming, escribe un ADR por decisión irreversible, siembra el primer `SPEC.md` + contrato + un drift guard probado en rojo, construye el walking skeleton, rellena el perfil y emite las primeras cards. Cierra con el Bootstrap Gate. Brownfield va a `audit`. |
+| `intent <desc>`  | El único modo que pregunta: lee el código, devuelve el pedido, hace **una** pregunta y registra quién/por qué + Given/When/Then + non-goals como card.                                                                                                                                                                                                                                                                                  |
+| `audit [flujo…]` | Auditores read-only en paralelo; consolida hallazgos en cards con ID estable y un board por workstream.                                                                                                                                                                                                                                                                                                                                 |
+| `debt`           | Cosecha marcadores `shortcut:` en cards del backlog.                                                                                                                                                                                                                                                                                                                                                                                    |
+| `plan <ID…>`     | Planner deep + Plan Gate.                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `next [ID…]`     | Ciclo completo: plan → gate → implementación TDD → review fresca → cierre de dos commits.                                                                                                                                                                                                                                                                                                                                               |
+| `review <ID…>`   | Reviewer fresco sobre el working tree + árbol de decisión.                                                                                                                                                                                                                                                                                                                                                                              |
+| `close <ID…>`    | Cierre de dos commits, solo con `APPROVE (0B/0M)` ya escrito en el fragmento.                                                                                                                                                                                                                                                                                                                                                           |
+| `loop [max]`     | Repite `next` hasta vaciar backlog, alcanzar el máximo, ensuciar el árbol o bloquear una card.                                                                                                                                                                                                                                                                                                                                          |
+| `resume`         | Arranque en frío: recupera la fase exacta desde disco.                                                                                                                                                                                                                                                                                                                                                                                  |
+| `status`         | Reporte read-only de board, fragmento activo y siguiente acción.                                                                                                                                                                                                                                                                                                                                                                        |
 
 ## El Plan Gate (7 criterios)
 

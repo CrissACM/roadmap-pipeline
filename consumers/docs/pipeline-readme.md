@@ -8,6 +8,7 @@ docs/pipeline/
 ├── profile.md             # this workspace's paths, gates, graph tools and model tiers
 ├── kanban.md              # index (mirror of in-progress/blocked + counters)
 ├── kanban/<prefix>.md     # one board per workstream (ORD → kanban/ord.md)
+├── inception.md           # greenfield only: intent, context map, ADR index, Bootstrap Gate
 └── fragments/<ID>.md      # intent, plan, execution, review and closure of each card
     └── <ID>/              # annexes: plan-payloads.md, iterations/<n>.md, full-<date>.md
 ```
@@ -15,11 +16,13 @@ docs/pipeline/
 ## Start here
 
 1. Fill `profile.md`: remove every `<placeholder>`, list the real gate commands.
-2. `/roadmap intent <description>`: records who/why + Given/When/Then + non-goals as a card.
-3. `/roadmap audit <flow...>`: discovers findings and creates IDs + boards.
-4. `/roadmap debt`: harvests `shortcut:` markers into backlog cards.
-5. `/roadmap next <ID>`: plan → Plan Gate (7 criteria) → TDD implementation → fresh review → two-commit close.
-6. `/roadmap status`: reads index + active board + `git status`, writes nothing.
+2. `/roadmap init` (greenfield only, protocol Phase 0i): interview, event storming, ADRs, spec + contract seed,
+   walking skeleton, then the profile is filled and the gates are green. Ends on the Bootstrap Gate.
+3. `/roadmap intent <description>`: records who/why + Given/When/Then + non-goals as a card.
+4. `/roadmap audit <flow...>`: discovers findings and creates IDs + boards (the brownfield entry point).
+5. `/roadmap debt`: harvests `shortcut:` markers into backlog cards.
+6. `/roadmap next <ID>`: plan → Plan Gate (7 criteria) → TDD implementation → fresh review → two-commit close.
+7. `/roadmap status`: reads index + active board + `git status`, writes nothing.
 
 ## Annex rules (§6.D)
 

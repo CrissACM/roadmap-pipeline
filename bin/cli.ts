@@ -163,9 +163,14 @@ function writeState(root: string, profileSource: string, options: Options): void
     PROFILE_PATH,
   );
 
-  for (const dir of ["fragments", "kanban"]) {
-    const keep = join(stateDir, dir, ".gitkeep");
-    if (!existsSync(keep)) writeFile(keep, "", options, `docs/pipeline/${dir}/.gitkeep`);
+  for (const dir of [
+    join(stateDir, "fragments"),
+    join(stateDir, "kanban"),
+    join(root, "docs/contracts"),
+    join(root, "docs/adr"),
+  ]) {
+    const keep = join(dir, ".gitkeep");
+    if (!existsSync(keep)) writeFile(keep, "", options, relative(root, keep));
   }
 
   const kanban = join(SKILL_SRC, "references/templates/kanban-index.md");
@@ -265,11 +270,13 @@ function init(args: string[]): void {
   console.log("");
   if (placeholders.length > 0) {
     console.log(`! profile placeholders remain: ${placeholders.join(", ")}`);
-    console.log(`  fill ${PROFILE_PATH}, then run: bun run roadmap:check`);
+    console.log("  greenfield: open the agent and run /roadmap init (Phase 0i)");
+    console.log(`  existing code: fill ${PROFILE_PATH} by hand, then run: bun run roadmap:check`);
+    console.log("Next: /roadmap init\n");
   } else {
     console.log("✔ profile is complete");
+    console.log("Next: /roadmap status\n");
   }
-  console.log("Next: /roadmap status\n");
 }
 
 function check(args: string[]): void {

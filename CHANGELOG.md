@@ -2,6 +2,27 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **`/roadmap init`** (protocol Phase 0i): the greenfield entry point. It breaks the bootstrap loop — a new
+  repository has no toolchain, so it has no real `gates`, so it cannot pass `roadmap:check` or a Plan Gate.
+  Runs in the orchestrator session: interview → event storming → context map + one ADR per irreversible decision
+  → `SPEC.md` + contract seed + a drift guard proved red → walking skeleton → profile filled with zero
+  placeholders → 3–5 cards. Closes on the **Bootstrap Gate**; brownfield routes to `audit`.
+- **`references/inception.md`** playbook and **`references/templates/inception.md`** artifact (≤200 lines),
+  both reachable from the router and covered by the skill budget ratchet.
+- `init` now seeds `docs/contracts/` and `docs/adr/`, and its final message routes to `/roadmap init` while the
+  profile still has placeholders (`/roadmap status` once it is complete).
+- **`tests/modes.test.ts`**: the mode table, the command description, the router and the protocol's phase
+  headings can no longer drift apart.
+
+### Fixed
+
+- `consumers/scripts/pipeline-skill-budget.test.ts` resolved the skill only at `.agents/skills/<name>`, so a
+  bare `bun test` from the package root failed. It now also resolves the package layout.
+
 ## [0.1.0] - 2026-11-03
 
 ### Added

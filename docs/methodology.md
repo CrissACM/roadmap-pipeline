@@ -28,6 +28,26 @@ Permissions are part of the contract, not advice: a prompt is not a security bou
 installer writes deny rules; on Claude Code it restricts `tools`; on Codex the role prompt is the only boundary,
 so keep the working tree clean and review the diff anyway.
 
+## Why a project init phase
+
+The pipeline assumes a workspace that already has a toolchain: `profile.gates` must be real commands, and the
+profile guard fails while placeholders remain. A brand-new repository has neither, so the process is blocked on
+itself — it needs a toolchain to have gates and a plan to have a toolchain.
+
+`/roadmap init` (protocol Phase 0i) breaks the loop in one phase, and only on greenfield:
+
+| Step                | Artifact            | Gate                                                      |
+| :------------------ | :------------------ | :-------------------------------------------------------- |
+| B1 Intent           | `inception.md` §1   | three journeys as Given/When/Then                         |
+| B2 Event storming   | §2                  | one sentence of responsibility per candidate context      |
+| B3 Map + ADRs       | §3, `docs/adr/`     | one ADR per irreversible decision, with a revisit trigger |
+| B4 Spec + contract  | `SPEC.md`, contract | drift guard proved red once                               |
+| B5 Walking skeleton | slice 0             | every gate in the profile green, zero placeholders        |
+| B6 Cards            | board + index       | ≥3 cards with intent and dependencies                     |
+
+Brownfield is deliberately out of scope: reconstructing a domain you did not design is guesswork with a
+confident voice. Existing code goes to `/roadmap audit`, which derives findings from the implementation.
+
 ## Why state on disk
 
 Conversation memory does not survive compaction. Real sessions have re-implemented work whose commits already
@@ -67,12 +87,13 @@ The reviewer's checklist has a necessity axis, because correctness is not enough
 
 ## Budgets
 
-| Artifact                  |    Budget | Enforced by                        |
-| :------------------------ | --------: | :--------------------------------- |
-| Fragment                  | 300 lines | `pipeline-fragment-budget.test.ts` |
-| Skill router (`SKILL.md`) |  40 lines | `pipeline-skill-budget.test.ts`    |
-| Protocol (hot path)       | 200 lines | `pipeline-skill-budget.test.ts`    |
-| Role prompt               |  40 lines | `pipeline-skill-budget.test.ts`    |
+| Artifact                  |    Budget | Enforced by                         |
+| :------------------------ | --------: | :---------------------------------- |
+| Fragment                  | 300 lines | `pipeline-fragment-budget.test.ts`  |
+| Inception record          | 200 lines | `references/templates/inception.md` |
+| Skill router (`SKILL.md`) |  40 lines | `pipeline-skill-budget.test.ts`     |
+| Protocol (hot path)       | 200 lines | `pipeline-skill-budget.test.ts`     |
+| Role prompt               |  40 lines | `pipeline-skill-budget.test.ts`     |
 
 The budgets exist because instructions dilute: the more rules a model reads, the less each one is followed.
 A new rule must declare its tier (router, protocol, role, reference) and what it compresses or displaces.

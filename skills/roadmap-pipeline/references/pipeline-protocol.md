@@ -56,7 +56,7 @@ Missing or unparsable profile → `BLOCKED` at the Plan Gate; the Orchestrator p
 
 The single entrypoint is `/roadmap` (`commands/roadmap.md`): `$ARGUMENTS` = `<mode> [targets...]`, run in the current session with the `build` agent, so the Orchestrator can commit and dispatch subagents. Targets and required actions per mode are defined **only** there.
 
-Mode semantics: `intent` → §5 Phase 0a · `audit` → §5 Phase 0b · `debt` → §5 Phase 0c · `next`/`loop` → §5 Phases 2–5 · `plan` → §5 Phase 2 · `review` → §5 Phase 4 · `close` → §5 Phase 5 · `resume` → §7 · `status` → read-only (index + owning board + `git status`).
+Mode semantics: `init` → §5 Phase 0i · `intent` → §5 Phase 0a · `audit` → §5 Phase 0b · `debt` → §5 Phase 0c · `next`/`loop` → §5 Phases 2–5 · `plan` → §5 Phase 2 · `review` → §5 Phase 4 · `close` → §5 Phase 5 · `resume` → §7 · `status` → read-only (index + owning board + `git status`).
 
 ---
 
@@ -66,7 +66,7 @@ Mode semantics: `intent` → §5 Phase 0a · `audit` → §5 Phase 0b · `debt` 
 2. **Subagent dispatch & model tiering.** The 4 canonical roles (`flow-auditor`, `roadmap-planner`, `roadmap-implementer`, `roadmap-reviewer`) are authored once in [`references/roles/`](roles/) and translated into each harness by the idempotent [`scripts/install-harnesses.sh`](../scripts/install-harnesses.sh); never edit generated files by hand.
    - **Tier contract**: the profile's `tiers.deep` (planner + reviewer) and `tiers.fast` (implementer + auditor); the installer writes them into the agent files so a parent session cannot silently downgrade. Empty tier = harness default, never a silent downgrade to a free model.
    - **Free-limit fallback**: on a free-limit/rate-limit error, re-dispatch the same role with the profile's paid fallback and note it in §3; if the Orchestrator's own session hits the limit, ask the user to `/models` → paid tier and continue from disk (`/roadmap resume`).
-   - **`access`** is enforced by harness permissions: the auditor has no write/shell, planner and reviewer write only under `docs/pipeline/`, the implementer alone touches production code.
+   - **`access`** is enforced by harness permissions, not by the prompt: the auditor has no write/shell, planner and reviewer write only under `docs/pipeline/`, the implementer alone touches production code.
 3. **Auditable TDD evidence (`Red -> Green`).** Every fix or feature must prove the new/updated test fails without the production implementation (before writing it, or via a temporary `git stash` on production changes) and passes with it.
 4. **Tool honesty.** This workspace is not required to be graph-indexed. Roles use the graph when `.codegraph/` or a `codebase-memory-mcp` project exists and fall back to bounded `read`/`grep` when it does not, stating which case applies. No role ever claims graph evidence it did not collect; `graph=0` is a valid audit line on an unindexed repo.
 5. **Shortcut ledger, not silent debt.** A deliberate limit is allowed and must be marked where the code lives: `shortcut: <the limit>; upgrade when <condition>`. `/roadmap debt` harvests them into the owning board's backlog; an unmarked deliberate shortcut is an `M` finding in Phase 4.
@@ -88,6 +88,21 @@ Kanban (index + owning board) -> planner -> Plan Gate -> implementer (TDD + gate
 
 ## 5. Execution Phases
 
+### Phase 0i: Project Init (`/roadmap init`, greenfield only)
+
+Runs once per project, in the Orchestrator session: every decision it records is the human's, so it is never
+dispatched. **Brownfield** (code in `sourceRoots`) is out of scope: route to `/roadmap audit`. It exists because
+`gates` cannot be real before a toolchain exists — see the playbook: [references/inception.md](inception.md).
+
+1. **B1 Intent**: actors, jobs, the first three Given/When/Then journeys and the non-goals, played back in ≤200 words.
+2. **B2 Event storming**: events → commands → aggregates → policies; one sentence of responsibility per context.
+3. **B3 Map + ADRs**: `docs/adr/ADR-00X.md` per irreversible decision, each with a revisit trigger.
+4. **B4 Seed**: the first `SPEC.md`, the first contract, and a drift guard **proved red once**.
+5. **B5 Skeleton**: one end-to-end path with a test per boundary; then fill the profile and prove every gate green.
+6. **B6 Cards**: 3–5 with `Intent source: human`, one board, index in sync, ordered by dependency.
+
+Record it in `docs/pipeline/inception.md` ([template](templates/inception.md), ≤200 lines). The **Bootstrap Gate** (playbook, 8 checks) closes the phase; any unchecked line is `BLOCKED`, exactly like a Plan Gate.
+
 ### Phase 0a: Intent Intake (`/roadmap intent`)
 
 It runs in the Orchestrator session because the human is present; it is the only phase that asks questions.
@@ -103,11 +118,7 @@ One round is the budget: if the human keeps answering, continue, but do not turn
 ### Phase 0b: Flow Discovery Swarm (E2E audits and large epics)
 
 1. **Partition** the primary actors and end-to-end journeys across modules.
-2. **Swarm**: spawn parallel `flow-auditor` subagents (e.g. 4 per flow, split by stage or module) auditing `SPEC.md` + contracts against the implementation. Every dispatch carries exactly three things — the routing contract, the tool-honesty rule and the audit line already live in the role prompt:
-   - `Target`: the flow/stage slice and its modules.
-   - `Graph project`: the `list_projects` entry whose `root_path` contains the workspace, when the repo is indexed (never a folder name).
-   - `Output contract`: findings with `path:LXX` + violated invariant, and the `tools:` audit line (graph may be 0 when not indexed).
-     In an indexed repo, a report built on grep/read with zero graph calls is re-dispatched once with the routing contract restated; a second failure is recorded in the board, not accepted silently.
+2. **Swarm**: spawn parallel `flow-auditor` subagents (e.g. 4 per flow, split by stage or module) auditing `SPEC.md` + contracts against the implementation. Every dispatch carries exactly three things — the routing contract, the tool-honesty rule and the audit line already live in the role prompt — `Target` (the flow/stage slice and its modules), `Graph project` (the `list_projects` entry whose `root_path` contains the workspace, only when indexed) and `Output contract` (findings with `path:LXX` + violated invariant + the `tools:` audit line). In an indexed repo, a report built on grep/read with zero graph calls is re-dispatched once with the routing contract restated; a second failure is recorded in the board, not accepted silently.
 3. **Kanban initialization**: consolidate findings into stable IDs (`ORD-01`, `ORD-02`, ...), batch items that touch the same Aggregate/module, assign a workstream prefix per batch, write one board per prefix plus the index, then commit (`chore(pipeline): initialize kanban and discovery findings`). Existing `Intent source: human` blocks are never overwritten by the swarm.
 
 ### Phase 0c: Debt Harvest (`/roadmap debt`)
@@ -172,23 +183,11 @@ The fragment is an **index of decisions and verdicts, not a log**. Hard budget: 
 
 **Stays in the fragment**: §0 intent + origin; §1 problem + invariants; §2 closed decisions (`D<n>`: decision + exact paths/signatures), `Prior art` and `Design ladder` + scope table; §3 one row per iteration + Red→Green evidence + gates as command → result; §4 verdicts + findings table; §5 closure registry; §6 open follow-ups, one line each.
 
-**Goes to `docs/pipeline/fragments/<ID>/` (append-only annexes)**
+**Annexes** (`docs/pipeline/fragments/<ID>/`, append-only): `plan-payloads.md` for payloads >20 lines, `iterations/<n>.md` for a closed iteration plus its verbatim output, `full-<date>.md` for the byte-identical archive a rewrite requires, and `README.md` as the annex index with the archived sha256.
 
-| Annex               | Content                                                     |
-| :------------------ | :---------------------------------------------------------- |
-| `plan-payloads.md`  | literal file contents and code blocks **>20 lines**         |
-| `iterations/<n>.md` | closed narrative + verbatim command output of iteration `n` |
-| `full-<date>.md`    | byte-identical previous fragment when rewritten to fit      |
-| `README.md`         | annex index + sha256 of the archived original               |
-
-**Rules**
-
-1. **Verbatim output is never inlined**: the fragment keeps the command and numbers, the output is linked.
-2. **Literal file contents beyond 20 lines are never inlined** — link the annex.
-3. **Rotate at every hand-off** (iteration end, review, close): closed iterations move to `iterations/<n>.md`, the fragment keeps one row per iteration with its anchor.
-4. **Rewriting to fit requires a byte-identical archive first**: copy to `<ID>/full-<date>.md`, record its sha256, then rebuild the index. Never rewrite without the archive.
-5. **Annexes are append-only**; new work means a new fragment.
-6. **Anchors must resolve**: every relative link points to an existing annex file.
+**Rules.** Verbatim output and any payload >20 lines live in the annex, never inline; closed iterations rotate at
+every hand-off; rewriting to fit requires a byte-identical `full-<date>.md` archive first; annexes are
+append-only and `README.md` indexes them with the archived sha256; every anchor must resolve.
 
 ---
 

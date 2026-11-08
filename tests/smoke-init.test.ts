@@ -53,6 +53,8 @@ describe("init in a clean repository", () => {
         "docs/pipeline/kanban.md",
         "docs/pipeline/fragments/.gitkeep",
         "docs/pipeline/kanban/.gitkeep",
+        "docs/contracts/.gitkeep",
+        "docs/adr/.gitkeep",
         "scripts/pipeline-profile.test.ts",
         "scripts/pipeline-debt.ts",
         "scripts/pipeline-fragment-budget.test.ts",
@@ -60,6 +62,8 @@ describe("init in a clean repository", () => {
       ]) {
         expect(existsSync(join(root, path)), `${path} missing`).toBe(true);
       }
+
+      expect(init.stdout.toString()).toContain("Next: /roadmap status");
 
       const manifest = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
       expect(manifest.scripts["roadmap:check"]).toContain("pipeline-skill-budget.test.ts");
@@ -92,6 +96,28 @@ describe("init in a clean repository", () => {
       expect(init.exitCode).toBe(1);
       expect(init.stderr.toString()).toContain('unknown profile "does-not-exist"');
       expect(existsSync(join(root, ".agents"))).toBe(false);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("routes a greenfield repo to /roadmap init while placeholders remain", () => {
+    const root = mkdtempSync(join(tmpdir(), "roadmap-pipeline-greenfield-"));
+
+    try {
+      const profilePath = join(root, "profile-fixture.md");
+      writeFileSync(profilePath, PROFILE.replace('"bun test"', '"<the test command>"'));
+
+      const init = Bun.spawnSync({
+        cmd: ["bun", CLI, "init", "--profile", profilePath, "--project", root, "--skip-agents"],
+        cwd: ROOT,
+        stdout: "pipe",
+        stderr: "pipe",
+      });
+
+      expect(init.exitCode, init.stderr.toString()).toBe(0);
+      expect(init.stdout.toString()).toContain("/roadmap init");
+      expect(init.stdout.toString()).not.toContain("Next: /roadmap status");
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

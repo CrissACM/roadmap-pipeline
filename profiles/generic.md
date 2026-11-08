@@ -2,6 +2,8 @@
 
 The machine-readable block is the contract the protocol reads. Replace every `<placeholder>` with the real
 value for this repository before the first Plan Gate; `bun run roadmap:check` fails while placeholders remain.
+On a **greenfield** repository run `/roadmap init` (Phase 0i) instead of filling this by hand: it builds the
+walking skeleton, then fills this file and proves the gates green.
 
 ```json pipeline-profile
 {
