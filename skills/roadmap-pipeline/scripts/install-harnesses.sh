@@ -23,10 +23,13 @@ set -euo pipefail
 # workspace profile's `tiers`):
 #   Primary:   empty  -> the harness/model default (no `model:` line is written)
 #   Explicit:  OPENCODE_MODEL_DEEP / OPENCODE_MODEL_FAST = <provider/model>
-#   Claude:    CLAUDE_MODEL_DEEP / CLAUDE_MODEL_FAST
+#   Per-role:  OPENCODE_MODEL_PLANNER / AUDITOR / REVIEWER / IMPLEMENTER
+#              override the tier vars (Claude: CLAUDE_MODEL_* equivalents)
 #
 #   OPENCODE_MODEL_DEEP=<provider/model>
 #   OPENCODE_MODEL_FAST=<provider/model>
+#   OPENCODE_MODEL_PLANNER=<provider/model>
+#   OPENCODE_MODEL_AUDITOR=<provider/model>
 #   CLAUDE_MODEL_DEEP=opus
 #   CLAUDE_MODEL_FAST=sonnet
 # ==============================================================================
@@ -45,8 +48,16 @@ HARNESS="auto"
 
 OPENCODE_MODEL_DEEP="${OPENCODE_MODEL_DEEP:-}"
 OPENCODE_MODEL_FAST="${OPENCODE_MODEL_FAST:-}"
+OPENCODE_MODEL_PLANNER="${OPENCODE_MODEL_PLANNER:-}"
+OPENCODE_MODEL_AUDITOR="${OPENCODE_MODEL_AUDITOR:-}"
+OPENCODE_MODEL_REVIEWER="${OPENCODE_MODEL_REVIEWER:-}"
+OPENCODE_MODEL_IMPLEMENTER="${OPENCODE_MODEL_IMPLEMENTER:-}"
 CLAUDE_MODEL_DEEP="${CLAUDE_MODEL_DEEP:-}"
 CLAUDE_MODEL_FAST="${CLAUDE_MODEL_FAST:-}"
+CLAUDE_MODEL_PLANNER="${CLAUDE_MODEL_PLANNER:-}"
+CLAUDE_MODEL_AUDITOR="${CLAUDE_MODEL_AUDITOR:-}"
+CLAUDE_MODEL_REVIEWER="${CLAUDE_MODEL_REVIEWER:-}"
+CLAUDE_MODEL_IMPLEMENTER="${CLAUDE_MODEL_IMPLEMENTER:-}"
 
 usage() {
   cat <<'EOF'
@@ -61,7 +72,8 @@ Model tiering (override with env vars):
   OPENCODE_MODEL_DEEP / OPENCODE_MODEL_FAST
     empty -> harness default (no `model:` line is written)
     or    -> <provider/model>
-  CLAUDE_MODEL_DEEP / CLAUDE_MODEL_FAST
+  OPENCODE_MODEL_PLANNER / AUDITOR / REVIEWER / IMPLEMENTER override the tier vars
+  CLAUDE_MODEL_DEEP / CLAUDE_MODEL_FAST (+ per-role planner/auditor/reviewer/implementer overrides)
 EOF
 }
 
@@ -196,7 +208,15 @@ YAML
   esac
 }
 
-opencode_model() { # <tier>
+opencode_model() { # <tier> <role>
+  local override=""
+  case "$2" in
+    roadmap-planner) override="${OPENCODE_MODEL_PLANNER:-}" ;;
+    flow-auditor) override="${OPENCODE_MODEL_AUDITOR:-}" ;;
+    roadmap-implementer) override="${OPENCODE_MODEL_IMPLEMENTER:-}" ;;
+    roadmap-reviewer) override="${OPENCODE_MODEL_REVIEWER:-}" ;;
+  esac
+  if [[ -n "${override}" ]]; then echo "${override}"; return 0; fi
   case "$1" in
     deep) echo "${OPENCODE_MODEL_DEEP}" ;;
     fast) echo "${OPENCODE_MODEL_FAST}" ;;
@@ -204,7 +224,15 @@ opencode_model() { # <tier>
   esac
 }
 
-claude_model() { # <tier>
+claude_model() { # <tier> <role>
+  local override=""
+  case "$2" in
+    roadmap-planner) override="${CLAUDE_MODEL_PLANNER:-}" ;;
+    flow-auditor) override="${CLAUDE_MODEL_AUDITOR:-}" ;;
+    roadmap-implementer) override="${CLAUDE_MODEL_IMPLEMENTER:-}" ;;
+    roadmap-reviewer) override="${CLAUDE_MODEL_REVIEWER:-}" ;;
+  esac
+  if [[ -n "${override}" ]]; then echo "${override}"; return 0; fi
   case "$1" in
     deep) echo "${CLAUDE_MODEL_DEEP}" ;;
     fast) echo "${CLAUDE_MODEL_FAST}" ;;
@@ -269,7 +297,7 @@ install_opencode() {
     description="$(frontmatter_value "${file}" description)"
     tier="$(frontmatter_value "${file}" tier)"
     access="$(frontmatter_value "${file}" access)"
-    model="$(opencode_model "${tier}")"
+    model="$(opencode_model "${tier}" "${role}")"
 
     {
       echo "---"
@@ -301,7 +329,7 @@ install_claude() {
     description="$(frontmatter_value "${file}" description)"
     tier="$(frontmatter_value "${file}" tier)"
     access="$(frontmatter_value "${file}" access)"
-    model="$(claude_model "${tier}")"
+    model="$(claude_model "${tier}" "${role}")"
     tools="$(claude_tools "${access}")"
 
     {
@@ -353,4 +381,4 @@ echo "📦 Roadmap Pipeline (${MODE}${TARGET_PROJECT:+ · ${TARGET_PROJECT}})"
 want opencode && install_opencode
 want claude && install_claude
 want codex && install_codex
-echo "🎉 Done. Use /roadmap <init|intent|status|audit|debt|plan|next|review|close|loop|resume>."
+echo "🎉 Done. Use /roadmap <init|grill|status|audit|plan|next|review|close|loop|resume>."

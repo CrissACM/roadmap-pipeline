@@ -24,4 +24,4 @@
 
 - One board per ID prefix; a card lives in exactly one board. The Orchestrator owns all board edits, in the state commit.
 - New follow-ups inherit the origin prefix unless a different workstream is deliberately assigned.
-- A card created by `/roadmap intent` carries an `Intent` block and `Intent source: human`; a card created by `/roadmap debt` carries `Intent source: debt <marker>`.
+- A card created by `/roadmap grill` carries an `Intent` block (with `Resolved decisions`) and `Intent source: human`.

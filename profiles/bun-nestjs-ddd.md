@@ -6,7 +6,7 @@ Adjust the paths and commands to match your repository.
 ```json pipeline-profile
 {
   "name": "bun-nestjs-ddd",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "moduleRoot": "apps/api/src/<module>",
   "layers": ["domain", "application", "infrastructure", "presentation"],
   "sourceRoots": ["apps", "packages"],
@@ -14,8 +14,8 @@ Adjust the paths and commands to match your repository.
   "specs": "apps/api/src/<module>/SPEC.md",
   "gates": [
     "bun run lint",
-    "bun run format:check",
-    "bun run typecheck",
+    "bun run fmt --check",
+    "bun run check",
     "bun run --cwd apps/api test",
     "bun run test:integration",
     "bun run test:e2e"
@@ -42,14 +42,15 @@ Adjust the paths and commands to match your repository.
   green unit run that skips them is not a green gate.
 - **Auth**: authorization is enforced by the auth provider's guards; every query and mutation applies the
   role/tenant scoping. Missing scoping is a Blocker.
-- **Lint**: `oxlint`, no `any`, no new violations in the diff.
+- **Lint**: `bun lint`, no `any`, no new violations in the diff.
 - **Worktrees** (optional): with a `worktrees` block in the profile, each card runs in `.worktrees/<ID>` on
   `pipeline/<ID>` and merges on close; `init` keeps the root out of version control. Details live in the
   skill's `references/worktrees.md`. Remove the block to work directly in the base tree.
 
 ## Conditional gates
 
-`test:integration` and `test:e2e` are listed because they always exist in this repo. The implementer runs the
-whole list; if a suite is irrelevant to the slice it still runs, and a failure is reported — never skipped
-silently. If your repo cannot afford that, remove the command from `gates` and document the decision in the
-fragment.
+`test:integration` and `test:e2e` are listed because they always exist in this repo. The reviewer executes the
+whole list once per card as the sole official gate runner; if a suite is irrelevant to the slice it still runs,
+and a failure is reported — never skipped silently. The implementer runs only focused TDD tests for the touched
+suites (e.g. `bun test <file>`), never the full native gate. If your repo cannot afford that, remove the command
+from `gates` and document the decision in the fragment.

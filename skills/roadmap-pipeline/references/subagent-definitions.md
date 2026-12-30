@@ -1,4 +1,4 @@
-# Multi-Harness Subagent Definitions (`OpenCode`, `Claude Code`, `Codex`)
+# Multi-Harness Subagent Definitions (`OpenCode`, `Claude Code`, `Codex`, any delegating harness)
 
 The 4 canonical pipeline roles are authored **once** as Markdown files with a small frontmatter and a system-prompt body:
 
@@ -25,20 +25,24 @@ Generated harness files are build artifacts. Edit `references/roles/*.md` and re
 
 ## 1. Harness Adaptation Matrix
 
-Models come from the workspace profile's `tiers` (`deep` → planner + reviewer, `fast` → implementer + auditor). The installer pins them into the generated agent so a parent session cannot silently change them; an empty tier means "use the harness default", never a silent downgrade.
+Models come from the workspace profile's `tiers`: `deep` (planner/reviewer default), `fast` (implementer/auditor default), and optional per-role keys (`planner`, `auditor`, `reviewer`, `implementer`, `orchestrator`, `workers`) that override the defaults. The installer pins them into the generated agent so a parent session cannot silently change them; an empty tier means "use the harness default", never a silent downgrade.
 
-| Pipeline Role             | Model Tier | **OpenCode** (`.opencode/agents/*.md`)                     | **Claude Code** (`.claude/agents/*.md`)                    | **Codex CLI** (`.codex/agents/*.toml`) |
-| :------------------------ | :--------- | :--------------------------------------------------------- | :--------------------------------------------------------- | :------------------------------------- |
-| **`flow-auditor`**        | `fast`     | `tiers.fast`, `permissions`: no edit/shell/webfetch        | `tiers.fast`, `tools: Read, Grep, Glob`                    | `model_reasoning_effort = "medium"`    |
-| **`roadmap-planner`**     | `deep`     | `tiers.deep`, `permissions`: write only `docs/pipeline/**` | `tiers.deep`, `tools: Read, Grep, Glob, Write, Edit`       | `model_reasoning_effort = "high"`      |
-| **`roadmap-implementer`** | `fast`     | `tiers.fast`, edit + shell allowed                         | `tiers.fast`, `tools: Read, Grep, Glob, Write, Edit, Bash` | `model_reasoning_effort = "medium"`    |
-| **`roadmap-reviewer`**    | `deep`     | `tiers.deep`, edit only `docs/pipeline/**`, shell allowed  | `tiers.deep`, `tools: Read, Grep, Glob, Write, Edit, Bash` | `model_reasoning_effort = "high"`      |
+| Pipeline Role             | Model Tier             | **OpenCode** (`.opencode/agents/*.md`)                                     | **Claude Code** (`.claude/agents/*.md`)                                        | **Codex CLI** (`.codex/agents/*.toml`) |
+| :------------------------ | :--------------------- | :------------------------------------------------------------------------- | :----------------------------------------------------------------------------- | :------------------------------------- |
+| **`flow-auditor`**        | `fast` + `auditor`     | `tiers.auditor`→`tiers.fast`, `permissions`: no edit/shell/webfetch        | `tiers.auditor`→`tiers.fast`, `tools: Read, Grep, Glob`                        | `model_reasoning_effort = "medium"`    |
+| **`roadmap-planner`**     | `deep` + `planner`     | `tiers.planner`→`tiers.deep`, `permissions`: write only `docs/pipeline/**` | `tiers.planner`→`tiers.deep`, `tools: Read, Grep, Glob, Write, Edit`           | `model_reasoning_effort = "high"`      |
+| **`roadmap-implementer`** | `fast` + `implementer` | `tiers.implementer`→`tiers.fast`, edit + shell allowed                     | `tiers.implementer`→`tiers.fast`, `tools: Read, Grep, Glob, Write, Edit, Bash` | `model_reasoning_effort = "medium"`    |
+| **`roadmap-reviewer`**    | `deep` + `reviewer`    | `tiers.reviewer`→`tiers.deep`, edit only `docs/pipeline/**`, shell allowed | `tiers.reviewer`→`tiers.deep`, `tools: Read, Grep, Glob, Write, Edit, Bash`    | `model_reasoning_effort = "high"`      |
+
+**Any other harness** gets the same four role IDs and the same `tiers` mapping through its own subagent/delegation API; model selection is passed in the dispatch target, never in prompt prose. A harness that cannot enforce `access` is not a safe home for the auditor or reviewer: keep the working tree clean and review the diff anyway. The installer targets OpenCode, Claude Code and Codex; copy `references/roles/*.md` into any other harness's agent format.
 
 `access` exists because the prompt alone is not a security boundary: the reviewer and planner must not be able to patch production code, and the auditor must not be able to run shell commands at all.
 
-**Tool routing is part of the contract.** Every role prompt carries its own `Tool routing (mandatory)` block (graph-first when indexed, bounded `read`/`grep` when not) and closes with `tools: graph=<n>, read=<n>, grep=<n>`; `graph=0` is valid on an unindexed repo, never a claimed graph. The graph servers (`codebase-memory-mcp`, `codegraph`) are optional: enable them in the profile's `graph` list when installed.
+**Prompt caching & tool routing.** Every role prompt places static project rules, architecture conventions (`ddd-architecture` when installed) and tool routing at the top with **zero dynamic variables** (no timestamps or task IDs) so providers cache the prefix. Each role closes with `tools: graph=<n>, read=<n>, grep=<n>` (`graph=0` is valid on an unindexed repo, never a claimed graph). Graph servers (`codebase-memory-mcp`, `codegraph`) are optional: enable them in the profile's `graph` list when installed.
 
-**Reviewer isolation.** The reviewer is dispatched with the fragment ID only, in a session that never saw the implementation. Harnesses with persistent or auto-injected cross-session memory must not inject it into reviewer sessions: memory from the implementer's session destroys the independence that makes `0B/0M` meaningful.
+**Reviewer isolation.** Never pass the implementer's conversation history or intermediate errors to `roadmap-reviewer`. Dispatch it in a fresh session with **exclusively three inputs**: (1) the planning plan, (2) the final `git diff`, and (3) the clean test output. No cross-session memory may be injected. The Reviewer is the sole runner of the official profile `gates` once per card; the Implementer runs only focused TDD tests.
+
+**Language.** Dispatch payloads, role briefs and handoffs run in English end-to-end, keeping paths, signatures and literals verbatim.
 
 ---
 
@@ -54,14 +58,17 @@ bash .agents/skills/roadmap-pipeline/scripts/install-harnesses.sh --project "$PW
 bash .agents/skills/roadmap-pipeline/scripts/install-harnesses.sh --global --harness all
 ```
 
-Model overrides (env vars, no file edits):
+Model overrides (env vars, no file edits). Per-role vars (`*_MODEL_PLANNER`, `*_MODEL_AUDITOR`, `*_MODEL_REVIEWER`, `*_MODEL_IMPLEMENTER`) override the tier vars:
 
 ```bash
 OPENCODE_MODEL_DEEP=<provider/model> \
 OPENCODE_MODEL_FAST=<provider/model> \
+OPENCODE_MODEL_PLANNER=<provider/model> \
+OPENCODE_MODEL_AUDITOR=<provider/model> \
   bash .agents/skills/roadmap-pipeline/scripts/install-harnesses.sh --global
 
 CLAUDE_MODEL_DEEP=opus CLAUDE_MODEL_FAST=sonnet \
+CLAUDE_MODEL_PLANNER=opus CLAUDE_MODEL_AUDITOR=sonnet \
   bash .agents/skills/roadmap-pipeline/scripts/install-harnesses.sh --global
 ```
 
@@ -71,6 +78,7 @@ install never needs them.
 - **OpenCode**: subagents are invoked by the Orchestrator through the `subagent` tool by ID (`roadmap-planner`, `roadmap-implementer`, `roadmap-reviewer`, `flow-auditor`). Entrypoint: `/roadmap`.
 - **Claude Code**: same IDs through `Task`/`Agent`; the agents preload the `roadmap-pipeline` skill (and `ddd-architecture` when it is installed).
 - **Codex CLI**: roles are discovered from `.codex/agents/*.toml`; invoke the skill with `$roadmap-pipeline` and follow the `/roadmap` modes manually.
+- **Delegating harnesses**: dispatch the same IDs through the harness's delegation API, passing the model tier from the profile in the target; the reviewer always gets a fresh session and only the three allowed inputs.
 
 The installer backs up the previous agents/commands under `<base>/.install-backups/<timestamp>/` before writing.
 
@@ -83,7 +91,7 @@ Every role ends its final message with a single machine-readable line so the Orc
 ```text
 flow-auditor        -> <flow>; findings: <n>; batches: <ids>; skipped: <n>; risk: <none|one line>
 roadmap-planner     -> <ID>; plan gate: READY | BLOCKED (<reason>); prior art: <ID|none>; risk: <none|one line>
-roadmap-implementer -> <ID>; red->green: proven | not-proven; gates: <pass/fail>; blockers: <n>; skipped: <n>; risk: <none|one line>
+roadmap-implementer -> <ID>; red->green: proven | not-proven; focused: <pass/fail>; blockers: <n>; skipped: <n>; risk: <none|one line>
 roadmap-reviewer    -> <ID>; verdict: APPROVE (0B/0M) | REJECT (<n>B/<m>M); human: yes|no; risk: <none|one line>
 ```
 

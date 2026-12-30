@@ -7,12 +7,16 @@ import { fileURLToPath } from "node:url";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const CLI = join(ROOT, "bin/cli.ts");
 
+const packageVersion = (
+  JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as { version: string }
+).version;
+
 const PROFILE = `# Pipeline Profile: smoke
 
 \`\`\`json pipeline-profile
 {
   "name": "smoke",
-  "version": "${JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")).version}",
+  "version": "${packageVersion}",
   "moduleRoot": "src/modules",
   "layers": ["domain", "application", "infrastructure", "presentation"],
   "sourceRoots": ["src"],
@@ -53,6 +57,7 @@ describe("init in a clean repository", () => {
         "docs/pipeline/kanban.md",
         "docs/pipeline/fragments/.gitkeep",
         "docs/pipeline/kanban/.gitkeep",
+        "docs/pipeline/plans/.gitkeep",
         "docs/contracts/.gitkeep",
         "docs/adr/.gitkeep",
         "scripts/pipeline-profile.test.ts",
@@ -65,7 +70,9 @@ describe("init in a clean repository", () => {
 
       expect(init.stdout.toString()).toContain("Next: /roadmap status");
 
-      const manifest = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+      const manifest = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as {
+        scripts: Record<string, string>;
+      };
       expect(manifest.scripts["roadmap:check"]).toContain("pipeline-skill-budget.test.ts");
       expect(manifest.scripts["roadmap:debt"]).toBe("bun scripts/pipeline-debt.ts");
 

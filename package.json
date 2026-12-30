@@ -1,6 +1,6 @@
 {
   "name": "roadmap-pipeline",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Autonomous DDD + SDD + BDD delivery pipeline: kanban on disk, four dispatched roles, auditable gates.",
   "keywords": [
     "agents",
@@ -43,21 +43,18 @@
     "CHANGELOG.md"
   ],
   "scripts": {
-    "test": "bun test tests/",
-    "lint": "oxlint .",
-    "format": "oxfmt .",
-    "format:check": "oxfmt --check .",
-    "typecheck": "tsc --noEmit",
-    "prepublishOnly": "bun run test && bun run lint"
+    "test": "bun test",
+    "lint": "bun lint",
+    "check": "bun check",
+    "fmt": "bun fmt",
+    "compile": "bun compile --outfile dist/roadmap-pipeline --asset package.json --asset profiles --asset skills/roadmap-pipeline --asset consumers",
+    "prepublishOnly": "bun run test && bun run lint && bun run check"
   },
   "devDependencies": {
-    "@types/bun": "^1.3.0",
-    "oxfmt": "^0.66.0",
-    "oxlint": "^1.81.0",
-    "typescript": "^6.0.3"
+    "@types/bun": "^1.5.0"
   },
   "engines": {
-    "bun": ">=1.3.0"
+    "bun": ">=1.5.0"
   },
-  "packageManager": "bun@1.3.14"
+  "packageManager": "bun@1.5.0"
 }

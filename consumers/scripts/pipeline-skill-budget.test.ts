@@ -29,6 +29,7 @@ const BUDGETS: Record<string, number> = {
   "commands/roadmap.md": 65, // hot path
   "references/pipeline-protocol.md": 200, // hot path
   "references/inception.md": 120, // Phase 0i playbook, read only on demand
+  "references/grill.md": 60, // Phase 0a interview playbook, read only on demand
   "references/worktrees.md": 110, // optional per-card isolation
   "references/subagent-definitions.md": 100,
   "references/ddd-code-review.md": 80,
@@ -103,6 +104,7 @@ describe("PipelineSkillBudget", () => {
       "SKILL.md",
       "commands/roadmap.md",
       "references/pipeline-protocol.md",
+      "references/grill.md",
       "references/subagent-definitions.md",
       "references/ddd-code-review.md",
       ...roleFiles,

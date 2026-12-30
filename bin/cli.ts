@@ -11,12 +11,15 @@ import {
   cpSync,
   existsSync,
   mkdirSync,
+  mkdtempSync,
   readFileSync,
   rmSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
+import { tmpdir } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
+import { embeddedFiles } from "bun";
 import { renderMarkdown, scanShortcuts } from "../consumers/scripts/pipeline-debt";
 import {
   parseProfile,
@@ -25,7 +28,31 @@ import {
   readProfile,
 } from "../consumers/scripts/pipeline-profile";
 
-const PKG_ROOT = resolve(import.meta.dir, "..");
+function resolvePackageRoot(): string {
+  if (!Bun.isStandaloneExecutable) {
+    return existsSync(join(import.meta.dir, "package.json"))
+      ? import.meta.dir
+      : resolve(import.meta.dir, "..");
+  }
+
+  const files = embeddedFiles as ReadonlyArray<Blob & { name: string }>;
+  const assetBase = [import.meta.dir, resolve(import.meta.dir, "..")].find((base) =>
+    files.every((file) => !file.name || existsSync(join(base, file.name))),
+  );
+  if (assetBase === undefined) return resolve(import.meta.dir, "..");
+
+  const root = mkdtempSync(join(tmpdir(), "roadmap-pipeline-"));
+  for (const file of files) {
+    if (!file.name) continue;
+    const target = join(root, file.name);
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, readFileSync(join(assetBase, file.name)));
+  }
+  process.on("exit", () => rmSync(root, { recursive: true, force: true }));
+  return root;
+}
+
+const PKG_ROOT = resolvePackageRoot();
 const SKILL_NAME = "roadmap-pipeline";
 const SKILL_SRC = join(PKG_ROOT, "skills", SKILL_NAME);
 const PROFILES_DIR = join(PKG_ROOT, "profiles");
@@ -166,6 +193,7 @@ function writeState(root: string, profileSource: string, options: Options): void
   for (const dir of [
     join(stateDir, "fragments"),
     join(stateDir, "kanban"),
+    join(stateDir, "plans"),
     join(root, "docs/contracts"),
     join(root, "docs/adr"),
   ]) {
@@ -268,9 +296,20 @@ function init(args: string[]): void {
     const installer = join(skillDir, "scripts/install-harnesses.sh");
     const profile = readProfile(root);
     const env: Record<string, string | undefined> = {};
+    const passTier = (suffix: string, value: string | undefined): void => {
+      if (!value) return;
+      env[`OPENCODE_MODEL_${suffix}`] = value;
+      env[`CLAUDE_MODEL_${suffix}`] = value;
+    };
 
-    if (profile?.tiers.deep) env["OPENCODE_MODEL_DEEP"] = profile.tiers.deep;
-    if (profile?.tiers.fast) env["OPENCODE_MODEL_FAST"] = profile.tiers.fast;
+    passTier("DEEP", profile?.tiers.deep);
+    passTier("FAST", profile?.tiers.fast);
+    passTier("ORCHESTRATOR", profile?.tiers.orchestrator);
+    passTier("PLANNER", profile?.tiers.planner);
+    passTier("IMPLEMENTER", profile?.tiers.implementer ?? profile?.tiers.implementer_ui);
+    passTier("REVIEWER", profile?.tiers.reviewer);
+    passTier("AUDITOR", profile?.tiers.auditor);
+    passTier("WORKERS", profile?.tiers.workers);
 
     if (options.dryRun) {
       console.log(

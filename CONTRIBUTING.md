@@ -36,8 +36,9 @@ Never append to the hot path without a displacement: move the detail to a refere
 bun install
 bun run test          # package tests (guards + profiles + smoke init)
 bun run lint
-bun run format:check
-bun run typecheck
+bun run fmt --check
+bun run check
+bun run compile
 ```
 
 Test the CLI against a throwaway repo:
@@ -64,7 +65,7 @@ PIPELINE_SKILL_DIR=/path/to/skills/roadmap-pipeline bun test scripts/pipeline-sk
 ## Pull requests
 
 1. One concern per PR; do not mix a protocol change with a CLI change.
-2. `bun run test`, `bun run lint`, `bun run format:check`, `bun run typecheck` green.
+2. `bun run test`, `bun run lint`, `bun run fmt --check`, `bun run check`, `bun run compile` green.
 3. If you touched the protocol, state the tier and the displacement in the PR description.
 4. If you touched a guard, prove it fails on the regression you are fixing (show the red run).
 5. Adding a profile: no placeholders, no private identifiers, one test case in `tests/profiles.test.ts`.

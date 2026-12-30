@@ -63,6 +63,24 @@ describe("pipeline profile", () => {
     });
   });
 
+  it("accepts optional per-role tier overrides and rejects non-string ones", () => {
+    const withRoles = valid.replace(
+      '"tiers": { "deep": "", "fast": "" }',
+      '"tiers": { "deep": "d", "fast": "f", "orchestrator": "o", "planner": "p", "reviewer": "r", "implementer": "i", "auditor": "a", "workers": "w" }',
+    );
+    const parsed = parseProfile(withRoles);
+    if (!("profile" in parsed)) throw new Error(parsed.error);
+    expect(parsed.profile.tiers.planner).toBe("p");
+    expect(parsed.profile.tiers.reviewer).toBe("r");
+    expect(parsed.profile.tiers.workers).toBe("w");
+    expect(parseProfile(withRoles.replace('"planner": "p"', '"planner": 3'))).toEqual({
+      error: 'docs/pipeline/profile.md: "tiers.planner" must be a string (may be empty)',
+    });
+    const plain = parseProfile(valid);
+    if (!("profile" in plain)) throw new Error(plain.error);
+    expect(plain.profile.tiers.planner).toBeUndefined();
+  });
+
   it("reports placeholders without blocking parsing", () => {
     const withPlaceholder = valid.replace('"bun test"', '"<the exact test command>"');
     const result = parseProfile(withPlaceholder);

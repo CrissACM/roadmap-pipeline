@@ -2,6 +2,47 @@
 
 All notable changes to this project are documented here. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), [SemVer](https://semver.org/).
 
+## [0.3.0] - 2026-12-30
+
+### Added
+
+- **`/roadmap grill`** (protocol Phase 0a) replaces one-question intent intake with a deep
+  intent/decision interview: codebase first, dependency-aware decision tree, one question at a time with
+  a recommended answer, confirmation playback, and persistence of `Intent` + `Resolved decisions`.
+  New playbook `references/grill.md`.
+- **Closed planning contract**: the planner emits exact files, signatures, edge cases/adversarial tests,
+  focused verification commands and the verbatim official `gates` command(s).
+- **Adversarial/boundary coverage and sensitivity probes**: critical invariants require negative tests and
+  a targeted condition-inversion probe; the review checklist flags missing boundary coverage as a Blocker.
+- **Per-role model tiers**: `tiers` accepts optional `orchestrator`, `planner`, `implementer`,
+  `implementer_ui`, `reviewer`, `auditor` and `workers` overrides on top of `deep`/`fast`; the installer
+  supports per-role env overrides (`*_MODEL_PLANNER`, `*_MODEL_AUDITOR`, `*_MODEL_REVIEWER`,
+  `*_MODEL_IMPLEMENTER`).
+- **Static prompt-cacheable role prefixes**: every role prompt starts with static project rules and
+  tool routing with no dynamic variables; dispatch and handoffs run in English end-to-end.
+- **Harness-agnostic worktrees**: card identity is the branch `pipeline/<ID>` across harnesses; close by
+  merge or PR; resume locates the worktree by branch in `git worktree list`.
+
+### Changed
+
+- **Reviewer isolation**: `roadmap-reviewer` receives exclusively three inputs — the planning plan, the
+  final `git diff` and the clean test output — never implementer history or intermediate errors.
+- **Sole official gate runner**: the reviewer executes the profile's `gates` once per card; the
+  implementer runs only focused fast-loop TDD tests.
+- `/roadmap` now has ten modes (`init | grill | status | audit | plan | next | review | close | loop | resume`);
+  `intent` is replaced by `grill` and `debt` is no longer a `/roadmap` phase. The `pipeline-debt` guard and
+  `roadmap-pipeline debt` CLI remain as an optional shortcut-ledger utility.
+- Fragment and board templates carry `Resolved decisions`, closed contract fields, focused test evidence and
+  reviewer-executed official gates.
+- Generic multi-harness adaptation: any delegating harness maps the same four role IDs, profile tiers and
+  permission boundaries; OpenCode, Claude Code and Codex remain built-in installer targets.
+
+### Tooling
+
+- Migrated to Bun 1.5 built-in tooling: `bun test`, `bun lint`, `bun check`, `bun fmt` and `bun compile`.
+  Removed `oxlint`, `oxfmt` and `typescript` devDependencies, added `bunfig.toml`, and updated CI/publish
+  workflows and contributor docs.
+
 ## [0.2.0] - 2026-11-07
 
 ### Added

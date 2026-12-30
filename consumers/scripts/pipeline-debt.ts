@@ -1,12 +1,12 @@
 #!/usr/bin/env bun
 /**
- * Debt harvest for the autonomous pipeline (protocol §3.5 / §5 Phase 0c).
+ * Optional shared-debt ledger utility for the roadmap pipeline.
  *
  * A deliberate limit is marked next to the code as:
  *
  *   shortcut: <the limit>; upgrade when <condition>
  *
- * `/roadmap debt` reads this output and turns markers into backlog cards.
+ * The ledger is not a `/roadmap` phase; use this report to create backlog cards manually when needed.
  * Usage: bun scripts/pipeline-debt.ts [--json|--check]
  */
 import { readdirSync, readFileSync } from "node:fs";
@@ -80,7 +80,7 @@ export function parseShortcutLine(
 
 function moduleOf(root: string, file: string): string {
   const parts = relative(root, file).split(/[\\/]/);
-  if (parts[0] === "apps" || parts[0] === "packages") return parts[1] ?? parts[0]!;
+  if (parts[0] === "apps" || parts[0] === "packages") return parts[1] ?? parts[0];
   if (parts[0] === "src") return parts[1] ?? "app";
   return parts[0] ?? "app";
 }

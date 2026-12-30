@@ -58,6 +58,7 @@ Paths below are the profile's `moduleRoot` + `layers`.
 
 - [ ] **Living Spec & Contract Sync (`B`)**: Are new Commands, Queries, Enums, and Invariants reflected in `<specs>` and `<contracts>/<module>.contract.md`?
 - [ ] **Auditable TDD (`Red -> Green`) (`B`)**: Do tests genuinely assert the business invariant (would fail if the production fix were reverted via `git stash`) rather than testing mock wiring?
+- [ ] **Adversarial & Boundary Coverage (`B`)**: Do changed trust boundaries and critical invariants have negative/adversarial tests (auth/cross-tenant, boundary/malformed inputs, invalid transitions, idempotency/concurrency) that fail under a targeted condition inversion?
 - [ ] **Intent preserved (`B`)**: Does the diff solve the fragment's `## 0. Intent` (who/why + Given/When/Then) rather than a different, larger problem?
 
 ### F. Necessity & Complexity (`M`)

@@ -74,6 +74,28 @@ describe("roadmap modes", () => {
     expect(protocol).toMatch(/Brownfield[^.]*route to `\/roadmap audit`/);
   });
 
+  it("keeps reviewer isolation and the reviewer as sole official gate runner", () => {
+    const reviewer = readFileSync(join(SKILL, "references/roles/roadmap-reviewer.md"), "utf8");
+    const implementer = readFileSync(
+      join(SKILL, "references/roles/roadmap-implementer.md"),
+      "utf8",
+    );
+
+    expect(command).toContain("exclusively three inputs");
+    expect(protocol).toContain("exclusively three inputs");
+    expect(protocol).toContain("sole official gate runner");
+    expect(reviewer).toContain("sole official gate runner");
+    expect(reviewer).toContain("exclusively three inputs");
+    expect(implementer).toContain("focused TDD tests");
+    expect(implementer).toContain("Do **not** run the official profile `gates` list");
+  });
+
+  it("routes Phase 0a to the grill playbook", () => {
+    expect(protocol).toContain("### Phase 0a: Deep Intent & Decision Interview (`/roadmap grill`)");
+    expect(router).toContain("references/grill.md");
+    expect(command).toMatch(/\| `grill`/);
+  });
+
   it("reports worktrees from /roadmap status", () => {
     expect(command).toMatch(/\| `status`[^|]*\|[^|]*\|[^|]*git worktree list/);
     expect(protocol).toContain("`git worktree list`");

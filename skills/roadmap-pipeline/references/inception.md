@@ -28,7 +28,7 @@ One question at a time; look before asking; never invent a who/why.
 3. Non-goals, written down: they bound B2 as much as the goals do.
 4. Play the whole thing back in ≤200 words and let the human correct it. Anything you inferred is labelled.
 
-One round is the budget, exactly like Phase 0a. Design belongs to B2/B3, not here.
+One round is the budget. Design belongs to B2/B3, not here.
 
 ## B2 — Event storming
 

@@ -17,16 +17,17 @@ spec. A change that updates one without the others is a Blocker, not a style iss
 
 ## Why four roles
 
-| Role                  | Tier | Access                            | Why it is separate                                                                                    |
-| :-------------------- | :--- | :-------------------------------- | :---------------------------------------------------------------------------------------------------- |
-| `flow-auditor`        | fast | read-only                         | Discovery has no business writing. Parallel readers scale; a writer in the swarm corrupts the board.  |
-| `roadmap-planner`     | deep | writes `docs/pipeline/**`         | Planning is where ambiguity is expensive. It must not be able to "fix it while planning".             |
-| `roadmap-implementer` | fast | writes code                       | Execution is mechanical _because_ the plan is closed. A fast model is enough and cheaper.             |
-| `roadmap-reviewer`    | deep | writes `docs/pipeline/**` + shell | A fresh session that never saw the implementation is the only reviewer that can certify independence. |
+| Role                  | Tier | Access                            | Why it is separate                                                                                                             |
+| :-------------------- | :--- | :-------------------------------- | :----------------------------------------------------------------------------------------------------------------------------- |
+| `flow-auditor`        | fast | read-only                         | Discovery has no business writing. Parallel readers scale; a writer in the swarm corrupts the board.                           |
+| `roadmap-planner`     | deep | writes `docs/pipeline/**`         | Planning is where ambiguity is expensive. It must not be able to "fix it while planning".                                      |
+| `roadmap-implementer` | fast | writes code                       | Execution is mechanical _because_ the plan is closed. A fast model is enough and cheaper.                                      |
+| `roadmap-reviewer`    | deep | writes `docs/pipeline/**` + shell | A fresh session with only plan + final diff + clean test output can certify independence; it is the sole official gate runner. |
 
-Permissions are part of the contract, not advice: a prompt is not a security boundary. On OpenCode the
-installer writes deny rules; on Claude Code it restricts `tools`; on Codex the role prompt is the only boundary,
-so keep the working tree clean and review the diff anyway.
+`deep`/`fast` are the default tiers; optional per-role keys override them. Permissions are part of the contract,
+not advice: a prompt is not a security boundary. On OpenCode the installer writes deny rules; on Claude Code it
+restricts `tools`; on Codex the role prompt is the only boundary, so keep the working tree clean and review the
+diff anyway. Any other harness maps the same role IDs, tiers and access levels through its own delegation API.
 
 ## Why a project init phase
 
@@ -48,6 +49,13 @@ itself — it needs a toolchain to have gates and a plan to have a toolchain.
 Brownfield is deliberately out of scope: reconstructing a domain you did not design is guesswork with a
 confident voice. Existing code goes to `/roadmap audit`, which derives findings from the implementation.
 
+## Why grill
+
+A single one-question intake leaves hidden branches for the planner to guess or block on. `/roadmap grill`
+explores the repository first, walks a dependency-aware decision tree one question at a time with a recommended
+answer, and records `Intent` + `Resolved decisions` on the card. It stops at _what_ must hold and _which
+constraints bind the plan_; implementation design stays with the planner.
+
 ## Why one worktree per card
 
 The serial queue makes the shared tree a liability: an abandoned card leaves residue, a dirty tree stalls
@@ -56,8 +64,8 @@ everything behind it, and the reviewer may audit a tree that already contains th
 
 - the base tree stays clean and is only written by the merge;
 - a card can be abandoned with `git worktree remove` and the branch kept for inspection;
-- `resume` has an unambiguous answer: `git worktree list` says where the card lives;
-- the reviewer audits exactly the code that will merge, state included.
+- `resume` has an unambiguous answer: locate `pipeline/<ID>` in `git worktree list`;
+- the reviewer audits exactly the code that will merge or open as a PR, state included.
 
 The cost is a checkout and a merge per card, which is why it is opt-in. Parallel cards are a different problem —
 they need a single writer for the kanban index and a merge queue for the boards, and without them the registry
@@ -89,7 +97,10 @@ Every finding must state: what the code does, what goes wrong, how to fix it, an
 
 A test written after the fact proves nothing: it passes immediately and encodes whatever the code already does.
 The implementer must show the test failing without the production change (temporary `git stash`), then passing
-with it. The reviewer re-runs the gates in its own session; a gate nobody executed is not a gate.
+with it, and run a sensitivity probe on critical invariants (invert the decisive condition and confirm the test
+fails). The implementer runs only focused fast-loop TDD tests. The fresh reviewer receives exclusively the plan,
+the final diff and the clean test output, and executes the profile's official `gates` once per card; a gate nobody
+executed is not a gate.
 
 ## The smallest complete change
 
@@ -97,8 +108,8 @@ The reviewer's checklist has a necessity axis, because correctness is not enough
 
 - Reuse before invention: a parallel implementation of something the repo already has is a Major.
 - No speculative generality: a new abstraction, option, config or dependency needs a second consumer.
-- Deliberate limits are allowed, but marked `shortcut: <the limit>; upgrade when <condition>`, harvested by
-  `/roadmap debt`. An unmarked shortcut is a Major.
+- Deliberate limits are allowed, but marked `shortcut: <the limit>; upgrade when <condition>`; the optional
+  `roadmap-pipeline debt` utility reports them and an unmarked shortcut is a Major.
 
 ## Budgets
 
@@ -120,3 +131,4 @@ Verbatim output goes to annexes; the fragment keeps commands and numbers.
 - **Not a test framework.** It runs the commands the profile declares, never invents one.
 - **Not stack-specific.** The protocol names no framework; the profile does.
 - **Not a memory plugin.** Cross-session memory is rejected for the reviewer by design.
+- **Not harness-specific.** Roles, tiers and gates are harness-agnostic; the profile and dispatch adapter bind them.

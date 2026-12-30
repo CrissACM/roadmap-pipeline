@@ -25,7 +25,7 @@
 | :---------------- | :------------------------------------------ | :---------------- | :---------- |
 | `ORD-02 + ORD-03` | Coupon limits, checkout totals, drift-guard | `APPROVE (0B/0M)` | `94ef505`   |
 
-## 🧭 Intent blocks (cards from `/roadmap intent`)
+## 🧭 Intent blocks (cards from `/roadmap grill`)
 
 A card created from human intent carries this block under its backlog row:
 
@@ -35,8 +35,9 @@ A card created from human intent carries this block under its backlog row:
 - **Intent source:** `human`
 - **Who / why:** <who needs it and what changes for them>
 - **Given / When / Then:** <the behaviour that must start holding>
+- **Resolved decisions:** <settled branches and rationale>
 - **Non-goals:** <what is deliberately out>
-- **Open question (asked, not answered):** <the one thing the human left open>
+- **Open questions:** <unanswered branches the human left open>
 ```
 
 The Planner copies the block into fragment `## 0` verbatim; it never rewrites the human's words into jargon.

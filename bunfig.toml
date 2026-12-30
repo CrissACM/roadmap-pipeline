@@ -1,0 +1,13 @@
+[fmt]
+semi = true
+printWidth = 100
+trailingComma = "all"
+sortPackageJson = false
+
+[lint]
+typeAware = true
+ignorePatterns = ["**/node_modules/**", "**/dist/**", "**/.install-backups/**"]
+
+[[lint.overrides]]
+files = ["**/*.test.ts"]
+rules = { "@typescript-eslint/no-unsafe-assignment" = "off" }

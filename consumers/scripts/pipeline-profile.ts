@@ -20,7 +20,18 @@ export interface PipelineProfile {
   readonly specs: string;
   readonly gates: readonly string[];
   readonly graph: readonly string[];
-  readonly tiers: { readonly deep: string; readonly fast: string };
+  readonly tiers: {
+    readonly deep: string;
+    readonly fast: string;
+    /** Optional per-role overrides of the deep/fast defaults. */
+    readonly orchestrator?: string;
+    readonly planner?: string;
+    readonly implementer?: string;
+    readonly implementer_ui?: string;
+    readonly reviewer?: string;
+    readonly auditor?: string;
+    readonly workers?: string;
+  };
   readonly worktrees?: WorktreeProfile;
 }
 
@@ -78,6 +89,20 @@ export function parseProfile(source: string): { profile: PipelineProfile } | { e
   for (const tier of ["deep", "fast"] as const) {
     if (typeof (tiers as Record<string, unknown>)[tier] !== "string") {
       return { error: `${PROFILE_PATH}: "tiers.${tier}" must be a string (may be empty)` };
+    }
+  }
+  for (const role of [
+    "orchestrator",
+    "planner",
+    "implementer",
+    "implementer_ui",
+    "reviewer",
+    "auditor",
+    "workers",
+  ] as const) {
+    const value = (tiers as Record<string, unknown>)[role];
+    if (value !== undefined && typeof value !== "string") {
+      return { error: `${PROFILE_PATH}: "tiers.${role}" must be a string (may be empty)` };
     }
   }
 
